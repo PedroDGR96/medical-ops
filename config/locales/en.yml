@@ -38,6 +38,77 @@ en:
         whatsapp: "WhatsApp"
         birthday: "Birthday"
         notes: "Notes"
+      patient:
+        full_name: "Full name"
+        cpf: "Tax ID (CPF)"
+        birth_date: "Birth date"
+        phone: "Phone"
+        email: "Email"
+        notes: "Notes"
+      appointment:
+        patient_id: "Patient"
+        doctor_id: "Doctor"
+        starts_at: "Date and time"
+        duration_minutes: "Duration (min)"
+        status: "Status"
+        reason: "Reason"
+        notes: "Notes"
+    errors:
+      models:
+        appointment:
+          attributes:
+            status:
+              invalid_transition: "cannot change from %{from} to %{to}"
+            doctor:
+              invalid: "must be a doctor"
+
+  roles:
+    owner: "owner"
+    admin: "admin"
+    receptionist: "receptionist"
+    doctor: "doctor"
+
+  layouts:
+    nav:
+      agenda: "Agenda"
+      patients: "Patients"
+
+  patients:
+    index:
+      title: "Patients"
+      search_placeholder: "Search by name…"
+      empty_title: "No patients"
+      empty_message: "Register the first patient to start scheduling appointments."
+    show:
+      recent_appointments: "Recent appointments"
+      no_appointments: "No appointments recorded yet."
+    new:
+      title: "New patient"
+      submit: "Create patient"
+    created: "Patient %{name} created."
+
+  appointments:
+    index:
+      title: "Agenda"
+      today: "Today"
+      previous_day: "Previous day"
+      next_day: "Next day"
+      empty_title: "Nothing scheduled"
+      empty_message: "No appointments booked for this day."
+    new:
+      title: "New appointment"
+      submit: "Book appointment"
+    edit:
+      title: "Edit appointment"
+      submit: "Save appointment"
+    created: "Appointment booked."
+    updated: "Appointment updated."
+    statuses:
+      scheduled: "Scheduled"
+      confirmed: "Confirmed"
+      completed: "Completed"
+      cancelled: "Cancelled"
+      no_show: "No-show"
 
   orders:
     customer: "Customer"

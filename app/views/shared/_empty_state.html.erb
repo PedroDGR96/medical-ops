@@ -1,0 +1,8 @@
+<div class="card flex flex-col items-center gap-2 p-10 text-center">
+  <span aria-hidden="true" class="text-3xl"><%= icon %></span>
+  <p class="font-medium"><%= title %></p>
+  <p class="max-w-sm text-sm text-slate-500 dark:text-slate-400"><%= message %></p>
+  <% if local_assigns[:cta_path] %>
+    <%= link_to cta_label, cta_path, class: "btn btn-primary mt-2" %>
+  <% end %>
+</div>

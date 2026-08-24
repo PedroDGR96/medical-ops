@@ -1,0 +1,44 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold"><%= t("appointments.index.title") %></h1>
+  <div class="flex items-center gap-2">
+    <%= link_to "←", appointments_path(date: @date - 1), class: "btn", "aria-label": t("appointments.index.previous_day") %>
+    <span class="text-sm font-medium"><%= I18n.l(@date, format: :short_br) %></span>
+    <%= link_to "→", appointments_path(date: @date + 1), class: "btn", "aria-label": t("appointments.index.next_day") %>
+    <%= link_to t("appointments.index.today"), appointments_path, class: "btn" %>
+  </div>
+</div>
+
+<div class="mt-4">
+  <%= link_to t("appointments.new.title"), new_appointment_path(date: @date), class: "btn btn-primary" %>
+</div>
+
+<div class="mt-6">
+  <% if @appointments.any? %>
+    <div class="card divide-y divide-slate-200 dark:divide-slate-800">
+      <% @appointments.each do |appointment| %>
+        <div class="flex flex-wrap items-center gap-3 p-4">
+          <span class="w-20 text-sm font-semibold tabular-nums">
+            <%= appointment.starts_at.strftime("%H:%M") %>–<%= appointment.end_time.strftime("%H:%M") %>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-medium"><%= appointment.patient.full_name %></p>
+            <p class="truncate text-sm text-slate-500 dark:text-slate-400">
+              <%= appointment.doctor.name %><%= " · #{appointment.reason}" if appointment.reason.present? %>
+            </p>
+          </div>
+          <%= status_badge(appointment.status) %>
+          <% if Pundit.policy(current_user, appointment).update? %>
+            <%= link_to t("common.edit"), edit_appointment_path(appointment), class: "btn text-sm" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "shared/empty_state",
+               icon: "📅",
+               title: t("appointments.index.empty_title"),
+               message: t("appointments.index.empty_message"),
+               cta_path: new_appointment_path(date: @date),
+               cta_label: t("appointments.new.title") %>
+  <% end %>
+</div>

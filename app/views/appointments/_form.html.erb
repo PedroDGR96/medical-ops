@@ -1,0 +1,52 @@
+<%= form_with(model: appointment, class: "max-w-xl") do |f| %>
+  <% if appointment.errors.any? %>
+    <div class="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-700" role="alert">
+      <ul>
+        <% appointment.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= f.label :patient_id, class: "label" %>
+    <%= f.collection_select :patient_id, @patients, :id, :full_name, { prompt: true }, { class: "input", required: true } %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :doctor_id, class: "label" %>
+    <%= f.collection_select :doctor_id, @doctors, :id, :name, { prompt: true }, { class: "input", required: true } %>
+  </div>
+
+  <div class="mb-4 grid grid-cols-2 gap-4">
+    <div>
+      <%= f.label :starts_at, class: "label" %>
+      <%= f.datetime_local_field :starts_at, class: "input", required: true %>
+    </div>
+    <div>
+      <%= f.label :duration_minutes, class: "label" %>
+      <%= f.select :duration_minutes, [["15", 15], ["30", 30], ["45", 45], ["60", 60]], {}, class: "input" %>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :status, class: "label" %>
+    <%= f.select :status, Appointment::STATUSES.map { |status| [t("appointments.statuses.#{status}"), status] }, {}, class: "input" %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :reason, class: "label" %>
+    <%= f.text_field :reason, class: "input" %>
+  </div>
+
+  <div class="mb-6">
+    <%= f.label :notes, class: "label" %>
+    <%= f.text_area :notes, rows: 3, class: "input" %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= f.submit submit_label, class: "btn btn-primary" %>
+    <%= link_to t("common.back"), appointments_path, class: "btn" %>
+  </div>
+<% end %>

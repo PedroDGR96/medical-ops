@@ -1,0 +1,31 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold"><%= t("patients.index.title") %></h1>
+  <%= link_to t("patients.new.title"), new_patient_path, class: "btn btn-primary" %>
+</div>
+
+<%= form_with url: patients_path, method: :get, class: "mt-4 flex gap-2" do |f| %>
+  <%= f.text_field :q, value: params[:q], placeholder: t("patients.index.search_placeholder"), class: "input", "aria-label": t("common.search") %>
+  <%= f.submit t("common.search"), class: "btn" %>
+<% end %>
+
+<div class="mt-6">
+  <% if @patients.any? %>
+    <div class="card divide-y divide-slate-200 dark:divide-slate-800">
+      <% @patients.each do |patient| %>
+        <%= link_to patient_path(patient), class: "block p-4 hover:bg-slate-50 dark:hover:bg-slate-800" do %>
+          <p class="font-medium"><%= patient.full_name %></p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            <%= patient.phone.presence || patient.email.presence || "—" %><%= " · #{patient.age} anos" if patient.age %>
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "shared/empty_state",
+               icon: "🧑‍🤝‍🧑",
+               title: t("patients.index.empty_title"),
+               message: t("patients.index.empty_message"),
+               cta_path: new_patient_path,
+               cta_label: t("patients.new.title") %>
+  <% end %>
+</div>

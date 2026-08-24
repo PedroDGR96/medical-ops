@@ -1,0 +1,22 @@
+class Patient < ApplicationRecord
+  include BusinessScoped
+  include SoftDelete
+
+  has_many :appointments, dependent: :destroy
+  has_many :encounters, dependent: :destroy
+
+  validates :full_name, presence: true
+  validates :cpf, allow_blank: true,
+                  uniqueness: { case_sensitive: false },
+                  format: { with: /\A\d{11}\z/, message: :invalid }
+  validates :email, allow_blank: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  def age
+    return nil if birth_date.nil?
+
+    today = Time.current.to_date
+    years = today.year - birth_date.year
+    years -= 1 if today < birth_date + years.years
+    years
+  end
+end

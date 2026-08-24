@@ -1,0 +1,53 @@
+<div class="mx-auto max-w-xl">
+  <p><%= link_to "← #{t('patients.index.title')}", patients_path, class: "text-sm text-brand-600 dark:text-brand-400" %></p>
+  <h1 class="mt-2 text-2xl font-bold"><%= @patient.full_name %></h1>
+
+  <dl class="card mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+    <% if @patient.cpf.present? %>
+      <div class="flex justify-between gap-4 p-4">
+        <dt class="text-slate-500 dark:text-slate-400"><%= Patient.human_attribute_name(:cpf) %></dt>
+        <dd><%= @patient.cpf %></dd>
+      </div>
+    <% end %>
+    <% if @patient.birth_date.present? %>
+      <div class="flex justify-between gap-4 p-4">
+        <dt class="text-slate-500 dark:text-slate-400"><%= Patient.human_attribute_name(:birth_date) %></dt>
+        <dd><%= "#{I18n.l(@patient.birth_date, format: :short_br)} (#{@patient.age} anos)" %></dd>
+      </div>
+    <% end %>
+    <% if @patient.phone.present? %>
+      <div class="flex justify-between gap-4 p-4">
+        <dt class="text-slate-500 dark:text-slate-400"><%= Patient.human_attribute_name(:phone) %></dt>
+        <dd><%= link_to @patient.phone, "tel:#{@patient.phone}" %></dd>
+      </div>
+    <% end %>
+    <% if @patient.email.present? %>
+      <div class="flex justify-between gap-4 p-4">
+        <dt class="text-slate-500 dark:text-slate-400"><%= Patient.human_attribute_name(:email) %></dt>
+        <dd><%= mail_to @patient.email %></dd>
+      </div>
+    <% end %>
+    <% if @patient.notes.present? %>
+      <div class="p-4">
+        <dt class="text-slate-500 dark:text-slate-400"><%= Patient.human_attribute_name(:notes) %></dt>
+        <dd class="mt-1 whitespace-pre-line"><%= @patient.notes %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <section class="mt-8">
+    <h2 class="text-lg font-semibold"><%= t("patients.show.recent_appointments") %></h2>
+    <% if @appointments.any? %>
+      <ul class="card mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+        <% @appointments.each do |appointment| %>
+          <li class="flex items-center justify-between gap-3 p-4 text-sm">
+            <span><%= I18n.l(appointment.starts_at, format: :br) %> · <%= appointment.doctor.name %></span>
+            <%= status_badge(appointment.status) %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-3 text-sm text-slate-500 dark:text-slate-400"><%= t("patients.show.no_appointments") %></p>
+    <% end %>
+  </section>
+</div>

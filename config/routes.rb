@@ -7,7 +7,8 @@ Rails.application.routes.draw do
 
   root to: "home#index"
 
-  # Clinic vertical routes land here as models/controllers are scaffolded.
+  resources :patients, only: %i[index show new create]
+  resources :appointments, only: %i[index new create edit update]
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

@@ -82,8 +82,29 @@ pt-BR:
         whatsapp: "WhatsApp"
         birthday: "Aniversário"
         notes: "Observações"
+      patient:
+        full_name: "Nome completo"
+        cpf: "CPF"
+        birth_date: "Data de nascimento"
+        phone: "Telefone"
+        email: "E-mail"
+        notes: "Observações"
+      appointment:
+        patient_id: "Paciente"
+        doctor_id: "Médico(a)"
+        starts_at: "Data e hora"
+        duration_minutes: "Duração (min)"
+        status: "Status"
+        reason: "Motivo"
+        notes: "Observações"
     errors:
       models:
+        appointment:
+          attributes:
+            status:
+              invalid_transition: "não pode mudar de %{from} para %{to}"
+            doctor:
+              invalid: "deve ser um médico"
         order:
           attributes:
             total:
@@ -129,6 +150,7 @@ pt-BR:
 
   roles:
     owner: "proprietário"
+    admin: "administrador"
     receptionist: "recepção"
     doctor: "médico"
 
@@ -148,6 +170,8 @@ pt-BR:
       pos: "OS"
       orders: "Ordens de Serviço"
       workshop: "Oficina"
+      agenda: "Agenda"
+      patients: "Pacientes"
 
   home:
     title: "Bem-vindo, %{name}"
@@ -180,6 +204,43 @@ pt-BR:
       title: "Configurações da empresa"
       submit: "Salvar configurações"
     updated: "Configurações salvas."
+
+  patients:
+    index:
+      title: "Pacientes"
+      search_placeholder: "Buscar por nome…"
+      empty_title: "Nenhum paciente"
+      empty_message: "Cadastre o primeiro paciente para começar a agendar consultas."
+    show:
+      recent_appointments: "Consultas recentes"
+      no_appointments: "Nenhuma consulta registrada ainda."
+    new:
+      title: "Novo paciente"
+      submit: "Cadastrar paciente"
+    created: "Paciente %{name} cadastrado."
+
+  appointments:
+    index:
+      title: "Agenda"
+      today: "Hoje"
+      previous_day: "Dia anterior"
+      next_day: "Próximo dia"
+      empty_title: "Agenda livre"
+      empty_message: "Nenhuma consulta marcada para este dia."
+    new:
+      title: "Nova consulta"
+      submit: "Marcar consulta"
+    edit:
+      title: "Editar consulta"
+      submit: "Salvar consulta"
+    created: "Consulta marcada."
+    updated: "Consulta atualizada."
+    statuses:
+      scheduled: "Agendada"
+      confirmed: "Confirmada"
+      completed: "Realizada"
+      cancelled: "Cancelada"
+      no_show: "Faltou"
 
   errors:
     forbidden:

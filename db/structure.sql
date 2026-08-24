@@ -142,6 +142,31 @@ ALTER SEQUENCE public.active_storage_variant_records_id_seq OWNED BY public.acti
 
 
 --
+-- Name: appointments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.appointments (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    patient_id uuid NOT NULL,
+    doctor_id uuid NOT NULL,
+    starts_at timestamp(6) without time zone NOT NULL,
+    duration_minutes integer DEFAULT 30 NOT NULL,
+    status character varying DEFAULT 'scheduled'::character varying NOT NULL,
+    reason character varying,
+    notes text,
+    cancelled_at timestamp(6) without time zone,
+    discarded_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT appointments_duration_is_positive CHECK ((duration_minutes > 0)),
+    CONSTRAINT appointments_status_is_valid CHECK (((status)::text = ANY (ARRAY[('scheduled'::character varying)::text, ('confirmed'::character varying)::text, ('completed'::character varying)::text, ('cancelled'::character varying)::text, ('no_show'::character varying)::text])))
+);
+
+ALTER TABLE ONLY public.appointments FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: ar_internal_metadata; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -187,6 +212,48 @@ CREATE TABLE public.businesses (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
+
+
+--
+-- Name: encounters; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.encounters (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    patient_id uuid NOT NULL,
+    doctor_id uuid NOT NULL,
+    appointment_id uuid,
+    occurred_at timestamp(6) without time zone NOT NULL,
+    anamnesis text,
+    diagnosis text,
+    prescription text,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+ALTER TABLE ONLY public.encounters FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: patients; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.patients (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    full_name character varying NOT NULL,
+    cpf character varying,
+    birth_date date,
+    phone character varying,
+    email character varying,
+    notes text,
+    discarded_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+ALTER TABLE ONLY public.patients FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -292,6 +359,14 @@ ALTER TABLE ONLY public.active_storage_variant_records
 
 
 --
+-- Name: appointments appointments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointments
+    ADD CONSTRAINT appointments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ar_internal_metadata ar_internal_metadata_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -313,6 +388,22 @@ ALTER TABLE ONLY public.audit_logs
 
 ALTER TABLE ONLY public.businesses
     ADD CONSTRAINT businesses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: encounters encounters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.encounters
+    ADD CONSTRAINT encounters_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: patients patients_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.patients
+    ADD CONSTRAINT patients_pkey PRIMARY KEY (id);
 
 
 --
@@ -368,6 +459,41 @@ CREATE UNIQUE INDEX index_active_storage_variant_records_uniqueness ON public.ac
 
 
 --
+-- Name: index_appointments_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_appointments_on_business_id ON public.appointments USING btree (business_id);
+
+
+--
+-- Name: index_appointments_on_business_id_and_starts_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_appointments_on_business_id_and_starts_at ON public.appointments USING btree (business_id, starts_at);
+
+
+--
+-- Name: index_appointments_on_doctor_and_starts_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_appointments_on_doctor_and_starts_at ON public.appointments USING btree (doctor_id, starts_at);
+
+
+--
+-- Name: index_appointments_on_doctor_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_appointments_on_doctor_id ON public.appointments USING btree (doctor_id);
+
+
+--
+-- Name: index_appointments_on_patient_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_appointments_on_patient_id ON public.appointments USING btree (patient_id);
+
+
+--
 -- Name: index_audit_logs_on_action; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -386,6 +512,69 @@ CREATE INDEX index_audit_logs_on_business_id ON public.audit_logs USING btree (b
 --
 
 CREATE INDEX index_audit_logs_on_business_id_and_created_at ON public.audit_logs USING btree (business_id, created_at);
+
+
+--
+-- Name: index_encounters_on_appointment_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_encounters_on_appointment_id ON public.encounters USING btree (appointment_id);
+
+
+--
+-- Name: index_encounters_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_encounters_on_business_id ON public.encounters USING btree (business_id);
+
+
+--
+-- Name: index_encounters_on_business_id_and_occurred_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_encounters_on_business_id_and_occurred_at ON public.encounters USING btree (business_id, occurred_at);
+
+
+--
+-- Name: index_encounters_on_doctor_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_encounters_on_doctor_id ON public.encounters USING btree (doctor_id);
+
+
+--
+-- Name: index_encounters_on_patient_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_encounters_on_patient_id ON public.encounters USING btree (patient_id);
+
+
+--
+-- Name: index_encounters_on_patient_id_and_occurred_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_encounters_on_patient_id_and_occurred_at ON public.encounters USING btree (patient_id, occurred_at);
+
+
+--
+-- Name: index_patients_on_business_and_cpf_live; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_patients_on_business_and_cpf_live ON public.patients USING btree (business_id, cpf) WHERE (discarded_at IS NULL);
+
+
+--
+-- Name: index_patients_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_patients_on_business_id ON public.patients USING btree (business_id);
+
+
+--
+-- Name: index_patients_on_business_id_and_full_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_patients_on_business_id_and_full_name ON public.patients USING btree (business_id, full_name);
 
 
 --
@@ -438,10 +627,63 @@ CREATE UNIQUE INDEX index_users_on_unlock_token ON public.users USING btree (unl
 
 
 --
+-- Name: appointments appointments_set_business_id; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER appointments_set_business_id BEFORE INSERT ON public.appointments FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
+
+
+--
 -- Name: audit_logs audit_logs_set_business_id; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER audit_logs_set_business_id BEFORE INSERT ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
+
+
+--
+-- Name: encounters encounters_set_business_id; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER encounters_set_business_id BEFORE INSERT ON public.encounters FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
+
+
+--
+-- Name: patients patients_set_business_id; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER patients_set_business_id BEFORE INSERT ON public.patients FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
+
+
+--
+-- Name: encounters fk_rails_07f0e3544e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.encounters
+    ADD CONSTRAINT fk_rails_07f0e3544e FOREIGN KEY (appointment_id) REFERENCES public.appointments(id);
+
+
+--
+-- Name: encounters fk_rails_48f5b41c23; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.encounters
+    ADD CONSTRAINT fk_rails_48f5b41c23 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: patients fk_rails_4912b05ba8; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.patients
+    ADD CONSTRAINT fk_rails_4912b05ba8 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: appointments fk_rails_589d62205e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointments
+    ADD CONSTRAINT fk_rails_589d62205e FOREIGN KEY (business_id) REFERENCES public.businesses(id);
 
 
 --
@@ -450,6 +692,22 @@ CREATE TRIGGER audit_logs_set_business_id BEFORE INSERT ON public.audit_logs FOR
 
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT fk_rails_5973e49273 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: encounters fk_rails_845a4707b5; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.encounters
+    ADD CONSTRAINT fk_rails_845a4707b5 FOREIGN KEY (doctor_id) REFERENCES public.users(id);
+
+
+--
+-- Name: appointments fk_rails_8db8e1e8a5; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointments
+    ADD CONSTRAINT fk_rails_8db8e1e8a5 FOREIGN KEY (doctor_id) REFERENCES public.users(id);
 
 
 --
@@ -477,11 +735,27 @@ ALTER TABLE ONLY public.active_storage_attachments
 
 
 --
+-- Name: appointments fk_rails_c63da04ab4; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.appointments
+    ADD CONSTRAINT fk_rails_c63da04ab4 FOREIGN KEY (patient_id) REFERENCES public.patients(id);
+
+
+--
 -- Name: tokens fk_rails_ceb21ae632; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.tokens
     ADD CONSTRAINT fk_rails_ceb21ae632 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: encounters fk_rails_e544d3025e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.encounters
+    ADD CONSTRAINT fk_rails_e544d3025e FOREIGN KEY (patient_id) REFERENCES public.patients(id);
 
 
 --
@@ -493,10 +767,35 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: appointments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.appointments ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: audit_logs; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: encounters; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.encounters ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: patients; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.patients ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: appointments tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.appointments USING ((business_id = (current_setting('app.business_id'::text))::uuid)) WITH CHECK ((business_id = (current_setting('app.business_id'::text))::uuid));
+
 
 --
 -- Name: audit_logs tenant_isolation; Type: POLICY; Schema: public; Owner: -
@@ -506,12 +805,27 @@ CREATE POLICY tenant_isolation ON public.audit_logs USING ((business_id = (curre
 
 
 --
+-- Name: encounters tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.encounters USING ((business_id = (current_setting('app.business_id'::text))::uuid)) WITH CHECK ((business_id = (current_setting('app.business_id'::text))::uuid));
+
+
+--
+-- Name: patients tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.patients USING ((business_id = (current_setting('app.business_id'::text))::uuid)) WITH CHECK ((business_id = (current_setting('app.business_id'::text))::uuid));
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260824120000'),
 ('20260823120100'),
 ('20260823120000');
 
