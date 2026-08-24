@@ -5,6 +5,8 @@ class Patient < ApplicationRecord
   has_many :appointments, dependent: :destroy
   has_many :encounters, dependent: :destroy
 
+  before_validation { self.cpf = cpf.delete("^0-9") if cpf.present? }
+
   validates :full_name, presence: true
   validates :cpf, allow_blank: true,
                   uniqueness: { case_sensitive: false },

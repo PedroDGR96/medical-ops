@@ -71,7 +71,9 @@ module App
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Clinic staff think in Brasília time; agenda day boundaries and displayed
+    # hours must follow the wall clock, not the container's UTC.
+    config.time_zone = "America/Sao_Paulo"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

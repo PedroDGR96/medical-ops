@@ -28,6 +28,14 @@ RSpec.describe Patient do
       end
     end
 
+    it "normalizes formatted CPF input before validation" do
+      Tenancy.with_business(business) do
+        patient = build(:patient, business: business, cpf: "111.222.333-44")
+        expect(patient).to be_valid
+        expect(patient.cpf).to eq("11122233344")
+      end
+    end
+
     it "rejects duplicate CPFs within the same business" do
       Tenancy.with_business(business) do
         create(:patient, business: business, cpf: "11122233344")
