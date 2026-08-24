@@ -8,8 +8,8 @@ RSpec.describe "Authorization", type: :request do
   end
 
   let(:owner) { staff(:owner) }
-  let(:cashier) { staff(:cashier) }
-  let(:workshop) { staff(:workshop) }
+  let(:receptionist) { staff(:receptionist) }
+  let(:doctor) { staff(:doctor) }
 
   def reload_user(user)
     Tenancy.with_business(business) { user.reload }
@@ -17,7 +17,7 @@ RSpec.describe "Authorization", type: :request do
 
   describe "role access matrix" do
     it "lets every role reach the home page" do
-      [ owner, cashier, workshop ].each do |user|
+      [ owner, receptionist, doctor ].each do |user|
         login_as user, scope: :user
         get "/"
 
@@ -28,7 +28,7 @@ RSpec.describe "Authorization", type: :request do
 
     it "lets the owner manage users" do
       login_as owner, scope: :user
-      target = Tenancy.with_business(business) { create(:user, :cashier, business: business) }
+      target = Tenancy.with_business(business) { create(:user, :receptionist, business: business) }
 
       get "/users"
       expect(response).to have_http_status(:ok)
@@ -39,12 +39,12 @@ RSpec.describe "Authorization", type: :request do
       get "/users/#{target.id}/edit"
       expect(response).to have_http_status(:ok)
 
-      post "/users", params: { user: { name: "New Staff", email: "new@example.test", role: "cashier", password: "password123" } }
+      post "/users", params: { user: { name: "New Staff", email: "new@example.test", role: "receptionist", password: "password123" } }
       expect(response).to redirect_to("/users")
 
-      patch "/users/#{target.id}", params: { user: { role: "workshop" } }
+      patch "/users/#{target.id}", params: { user: { role: "doctor" } }
       expect(response).to redirect_to("/users")
-      expect(reload_user(target)).to be_workshop
+      expect(reload_user(target)).to be_doctor
     end
 
     it "lets the owner edit settings" do
@@ -58,8 +58,8 @@ RSpec.describe "Authorization", type: :request do
       expect(business.reload.name).to eq("Renamed")
     end
 
-    it "forbids the cashier from managing users" do
-      login_as cashier, scope: :user
+    it "forbids the receptionist from managing users" do
+      login_as receptionist, scope: :user
 
       get "/users"
       expect(response).to have_http_status(:forbidden)
@@ -72,8 +72,8 @@ RSpec.describe "Authorization", type: :request do
       expect(User.unscoped.where(email: "intruder@example.test")).to be_empty
     end
 
-    it "forbids the workshop from managing users or settings" do
-      login_as workshop, scope: :user
+    it "forbids the doctor from managing users or settings" do
+      login_as doctor, scope: :user
 
       get "/users"
       expect(response).to have_http_status(:forbidden)
@@ -86,16 +86,16 @@ RSpec.describe "Authorization", type: :request do
       expect(business.reload.name).not_to eq("Hacked")
     end
 
-    it "forbids a cashier from editing other users" do
-      login_as cashier, scope: :user
-      target = Tenancy.with_business(business) { create(:user, :workshop, business: business) }
+    it "forbids a receptionist from editing other users" do
+      login_as receptionist, scope: :user
+      target = Tenancy.with_business(business) { create(:user, :doctor, business: business) }
 
       get "/users/#{target.id}/edit"
       expect(response).to have_http_status(:forbidden)
 
       patch "/users/#{target.id}", params: { user: { role: "owner" } }
       expect(response).to have_http_status(:forbidden)
-      expect(reload_user(target)).to be_workshop
+      expect(reload_user(target)).to be_doctor
     end
   end
 
@@ -103,14 +103,14 @@ RSpec.describe "Authorization", type: :request do
     it "re-renders the user form when creation fails" do
       login_as owner, scope: :user
 
-      post "/users", params: { user: { name: "", email: "invalid@example.test", role: "cashier", password: "password123" } }
+      post "/users", params: { user: { name: "", email: "invalid@example.test", role: "receptionist", password: "password123" } }
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
 
     it "re-renders the user form when update fails" do
       login_as owner, scope: :user
-      target = Tenancy.with_business(business) { create(:user, :cashier, business: business) }
+      target = Tenancy.with_business(business) { create(:user, :receptionist, business: business) }
 
       patch "/users/#{target.id}", params: { user: { name: "" } }
 
@@ -130,7 +130,7 @@ RSpec.describe "Authorization", type: :request do
 
   describe "JSON responses" do
     it "returns 403 for forbidden JSON requests" do
-      login_as cashier, scope: :user
+      login_as receptionist, scope: :user
 
       get "/users.json"
 

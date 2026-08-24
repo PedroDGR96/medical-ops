@@ -4,51 +4,8 @@
   <%= t("home.signed_in_as", role: t("roles.#{current_user.role}"), business: Current.business.name) %>
 </p>
 
-<% if current_user.cashier? %>
-  <% if @open_shift %>
-    <div class="mt-6 p-4 bg-emerald-50 border border-emerald-200 rounded-lg dark:bg-emerald-950 dark:border-emerald-900">
-      <p class="text-emerald-800 dark:text-emerald-200 font-semibold">Turno de caixa aberto desde <%= @open_shift.created_at.strftime("%H:%M") %></p>
-    </div>
-  <% else %>
-    <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950 dark:border-amber-900">
-      <p class="text-amber-800 dark:text-amber-200 font-semibold">Você não tem um turno de caixa aberto</p>
-      <%= link_to "Abrir turno", new_cash_register_path, class: "mt-2 inline-block btn btn-primary" %>
-    </div>
-  <% end %>
-<% end %>
-
-<div class="mt-8 grid grid-cols-2 md:grid-cols-6 gap-4">
-  <div class="card p-4">
-    <dt class="text-sm text-slate-500">Faturamento de hoje</dt>
-    <dd class="text-xl font-bold">R$ <%= ("%.2f" % @today_revenue).tr(".", ",") %></dd>
-  </div>
-  <div class="card p-4">
-    <dt class="text-sm text-slate-500">Ordens de hoje</dt>
-    <dd class="text-xl font-bold"><%= @total_today %></dd>
-  </div>
-  <div class="card p-4">
-    <dt class="text-sm text-slate-500">Faturamento 7 dias</dt>
-    <dd class="text-xl font-bold">R$ <%= ("%.2f" % @weekly_revenue).tr(".", ",") %></dd>
-  </div>
-  <div class="card p-4">
-    <dt class="text-sm text-slate-500">Ordens 7 dias</dt>
-    <dd class="text-xl font-bold"><%= @weekly_orders %></dd>
-  </div>
-  <div class="card p-4">
-    <dt class="text-sm text-slate-500">Ordens em serviço</dt>
-    <dd class="text-xl font-bold"><%= @active_count %></dd>
-  </div>
-  <% if current_user.workshop? || current_user.owner? %>
-    <div class="card p-4">
-      <dt class="text-sm text-slate-500">Fila da oficina</dt>
-      <dd class="text-xl font-bold"><%= @workshop_queue_count %></dd>
-    </div>
-  <% end %>
+<div class="mt-8 card p-6">
+  <p class="text-slate-500 dark:text-slate-400">
+    <%= t("home.placeholder") %>
+  </p>
 </div>
-
-<nav class="mt-8 flex gap-4">
-  <% if current_user.owner? %>
-    <%= link_to t("home.manage_staff"), users_path, class: "btn btn-primary" %>
-    <%= link_to t("home.business_settings"), edit_settings_path, class: "btn btn-secondary" %>
-  <% end %>
-</nav>

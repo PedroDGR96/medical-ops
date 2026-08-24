@@ -3,10 +3,14 @@
 # authentication runs before any tenant context exists, so the lookup must be
 # able to see across businesses. The business is still recorded for attribution.
 class Token < ApplicationRecord
+  include TenantChild
+
   SCOPES = %w[reader writer admin].freeze
 
   belongs_to :business
   belongs_to :user
+
+  validates_parent_business_for(:user)
 
   validates :scope, inclusion: { in: SCOPES }
   validates :name, presence: true

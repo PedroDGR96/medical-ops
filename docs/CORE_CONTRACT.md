@@ -1,7 +1,9 @@
-# Core Contract — vertical-agnostic boundary (synced from foodtruck post-B3)
+# Core Contract — vertical-agnostic boundary
 
-Status: **B3 applied** — layout mirrors foodtruck-ops-v2; vertical namespace is `oficina`.
-Rule: a file enters core only when a non-restaurant business provably needs it.
+Status: medical-ops fork baseline — layout inherited from garage-ops/foodtruck-ops-v2;
+vertical namespace is `clinic` (scaffold in progress). Restaurant/workshop skin was
+removed at fork time; migrations squashed into one core init.
+Rule: a file enters core only when a non-clinic business provably needs it.
 Everything else stays vertical until the pilot vertical demands promotion.
 
 ## Tier 1 — CORE (proven generic)

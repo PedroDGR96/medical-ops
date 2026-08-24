@@ -17,11 +17,11 @@
 CREATE ROLE dbadmin LOGIN SUPERUSER NOINHERIT PASSWORD 'dbadmin-change-me';
 CREATE ROLE migrator LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT CREATEDB CREATEROLE PASSWORD 'migrator';
 
-ALTER DATABASE foodtruck_ops_development OWNER TO migrator;
+ALTER DATABASE medical_ops_development OWNER TO migrator;
 
 CREATE ROLE app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS
   CONNECTION LIMIT 50 ADMIN migrator PASSWORD 'app';
-GRANT CONNECT ON DATABASE foodtruck_ops_development TO app;
+GRANT CONNECT ON DATABASE medical_ops_development TO app;
 
 -- Runtime DoS guardrails (CIS: bound resource consumption). The migrator
 -- keeps no persistent statement timeout because schema loads are long.

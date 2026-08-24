@@ -19,12 +19,12 @@ FactoryBot.define do
       role { "admin" }
     end
 
-    trait :cashier do
-      role { "cashier" }
+    trait :receptionist do
+      role { "receptionist" }
     end
 
-    trait :workshop do
-      role { "workshop" }
+    trait :doctor do
+      role { "doctor" }
     end
   end
 end

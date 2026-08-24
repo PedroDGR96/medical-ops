@@ -70,7 +70,7 @@ RSpec.describe "Internationalization (pt-BR)", type: :request do
     end
 
     it "renders the forbidden page in Portuguese" do
-      cashier = Tenancy.with_business(business) { create(:user, :cashier, business: business) }
+      cashier = Tenancy.with_business(business) { create(:user, :receptionist, business: business) }
       login_as cashier, scope: :user
       get "/users"
 
@@ -81,7 +81,7 @@ RSpec.describe "Internationalization (pt-BR)", type: :request do
 
     it "renders flash notices in Portuguese" do
       login_as owner, scope: :user
-      target = Tenancy.with_business(business) { create(:user, :cashier, business: business) }
+      target = Tenancy.with_business(business) { create(:user, :receptionist, business: business) }
 
       patch "/users/#{target.id}", params: { user: { name: "Renomeado" } }
 

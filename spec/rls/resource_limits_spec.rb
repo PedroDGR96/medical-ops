@@ -39,10 +39,10 @@ RSpec.describe "Runtime role resource limits", type: :model do
     expect(global).to be_nil
   end
 
-  it "still allows normal POS traffic under the caps" do
+  it "still allows normal clinic traffic under the caps" do
     business = create(:business)
-    order = Tenancy.with_business(business) { create(:order, business: business) }
-    found = Tenancy.with_business(order.business) { Order.find(order.id) }
+    Tenancy.with_business(business) { create(:audit_log, business: business) }
+    found = Tenancy.with_business(business) { AuditLog.last }
     expect(found).to be_present
   end
 end

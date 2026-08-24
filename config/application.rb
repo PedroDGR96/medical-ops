@@ -40,7 +40,8 @@ module App
     # Verticals (Tier 2): each subtree root keeps constants top-level
     # (Product, OrdersController, ...) while files group per vertical.
     verticals_root = Rails.root.join("app/verticals")
-    Dir.children(verticals_root).sort.each do |name|
+    vertical_names = Dir.exist?(verticals_root) ? Dir.children(verticals_root).sort : []
+    vertical_names.each do |name|
       base = verticals_root.join(name)
       %w[models models/concerns controllers services policies channels helpers].each do |sub|
         path = base.join(sub)
@@ -48,7 +49,7 @@ module App
       end
     end
 
-    config.helpers_paths += Dir.children(verticals_root).sort
+    config.helpers_paths += vertical_names
                                       .map { |n| verticals_root.join(n, "helpers").to_s }
                                       .select { |p| Dir.exist?(p) }
     config.middleware.insert_after Warden::Manager, TenantMiddleware

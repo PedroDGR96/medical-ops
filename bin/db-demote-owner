@@ -21,9 +21,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 databases=(
-  foodtruck_ops_development
-  foodtruck_ops_test_t13
-  foodtruck_ops_test
+  medical_ops_development
+  medical_ops_test_t13
+  medical_ops_test
 )
 
 for db in "${databases[@]}"; do

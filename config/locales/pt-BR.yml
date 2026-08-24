@@ -1,6 +1,6 @@
 pt-BR:
   app:
-    name: "Oficina"
+    name: "Medical Ops"
 
   activerecord:
     attributes:
@@ -15,7 +15,6 @@ pt-BR:
         subtotal: "Subtotal"
         tax: "Imposto"
         total: "Total"
-        delivery_fee: "Taxa de entrega"
         payment_status: "Pagamento"
         order_type: "Tipo"
         status: "Status"
@@ -48,7 +47,6 @@ pt-BR:
         name: "Nome"
         timezone: "Fuso horário"
         currency: "Moeda"
-        delivery_fee: "Taxa de entrega"
         active: "Ativo"
       category:
         name: "Nome"
@@ -131,8 +129,8 @@ pt-BR:
 
   roles:
     owner: "proprietário"
-    cashier: "caixa"
-    workshop: "mecânico"
+    receptionist: "recepção"
+    doctor: "médico"
 
   layouts:
     sign_out: "Sair"
@@ -157,7 +155,7 @@ pt-BR:
     signed_in_as: "Você está conectado como %{role} da empresa %{business}."
     manage_staff: "Gerenciar equipe"
     business_settings: "Configurações da empresa"
-    placeholder: "As telas de OS e oficina chegam com o marco de ponto de serviço."
+    placeholder: "A agenda e os prontuários chegam com o marco de ponto de serviço."
     empty_title: "Bem-vindo, %{role}"
 
   sessions:
@@ -183,377 +181,10 @@ pt-BR:
       submit: "Salvar configurações"
     updated: "Configurações salvas."
 
-  categories:
-    index:
-      title: "Catálogo"
-      new: "Nova categoria"
-      products_count:
-        one: "1 produto"
-        other: "%{count} produtos"
-      position: "Posição %{position}"
-      empty_title: "Nenhuma categoria"
-      empty_message: "Comece criando uma categoria, como “Lanches” ou “Bebidas”."
-    new:
-      title: "Nova categoria"
-      submit: "Criar categoria"
-    edit:
-      title: "Editar categoria"
-      submit: "Salvar categoria"
-    created: "Categoria %{name} criada."
-    updated: "Categoria %{name} atualizada."
-    discarded: "Categoria %{name} arquivada."
-
-  products:
-    index:
-      title: "Produtos"
-      new: "Novo produto"
-      name: "Nome"
-      category: "Categoria"
-      price: "Preço"
-      status: "Status"
-      empty_title: "Nenhum produto"
-      empty_message: "Adicione o primeiro produto do seu catálogo."
-    show:
-      category: "Categoria"
-      price: "Preço"
-      status: "Status"
-      position: "Posição"
-      description: "Descrição"
-      image: "Imagem"
-      no_image: "Sem imagem"
-      variants_title: "Variações"
-      new_variant: "Nova variação"
-      variant_price: "A partir de %{price}"
-      variant_stock: "Estoque: %{stock}"
-      no_variants: "Nenhuma variação cadastrada."
-      addon_groups_title: "Extras"
-      new_addon_group: "Novo grupo de extras"
-      selection_range: "%{min} a %{max} por item"
-      no_addon_groups: "Nenhum grupo de extras cadastrado."
-      new_addon: "Novo extra"
-      discard: "Arquivar"
-      discard_confirm: "Arquivar este produto? Ele deixará de aparecer no catálogo."
-    new:
-      title: "Novo produto"
-      submit: "Criar produto"
-    edit:
-      title: "Editar produto"
-      submit: "Salvar produto"
-    created: "Produto %{name} criado."
-    updated: "Produto %{name} atualizado."
-    discarded: "Produto %{name} arquivado."
-    status:
-      available: "Disponível"
-      unavailable: "Indisponível"
-
-  product_variants:
-    new:
-      title: "Nova variação para %{product}"
-      submit: "Criar variação"
-    edit:
-      title: "Editar variação de %{product}"
-      submit: "Salvar variação"
-    form:
-      price_hint: "Preço (opcional)"
-      price_placeholder: "Usa o preço do produto"
-      stock_hint: "Estoque (opcional)"
-      stock_placeholder: "Sem controle de estoque"
-    created: "Variação %{name} criada."
-    updated: "Variação %{name} atualizada."
-    discarded: "Variação %{name} arquivada."
-
-  product_addon_groups:
-    new:
-      title: "Novo grupo de extras para %{product}"
-      submit: "Criar grupo"
-    edit:
-      title: "Editar grupo de extras de %{product}"
-      submit: "Salvar grupo"
-    form:
-      multiple_hint: "Permitir escolher mais de um extra"
-      max_select_hint: "Limite máximo (opcional)"
-      max_select_placeholder: "Sem limite"
-    created: "Grupo de extras %{name} criado."
-    updated: "Grupo de extras %{name} atualizado."
-    discarded: "Grupo de extras %{name} arquivado."
-
-  product_addons:
-    new:
-      title: "Novo extra em %{group}"
-      submit: "Criar extra"
-    edit:
-      title: "Editar extra de %{group}"
-      submit: "Salvar extra"
-    created: "Extra %{name} criado."
-    updated: "Extra %{name} atualizado."
-    discarded: "Extra %{name} arquivado."
-
-  catalog:
-    title: "Catálogo"
-    search_placeholder: "Buscar peças…"
-    search_hint: "Pressione “/” para buscar"
-    results_for: "Resultados para “%{query}”"
-    empty_title: "Nenhum produto"
-    empty_search: "Nenhum produto corresponde à sua busca."
-    empty_menu: "O catálogo ainda está vazio."
-    product_count:
-      one: "1 item"
-      other: "%{count} itens"
-    variants_count:
-      one: "1 variação"
-      other: "%{count} variações"
-    addon_groups_count:
-      one: "1 grupo de extras"
-      other: "%{count} grupos de extras"
-
   errors:
     forbidden:
       title: "Acesso negado (403)"
       message: "Você não tem permissão para realizar esta ação."
-
-  orders:
-    title: "Ordens de Serviço"
-    detail: "Ordem de Serviço"
-    number: "Nº"
-    back: "Voltar"
-    back_to: "Voltar à ordem de serviço"
-    customer: "Cliente"
-    created_at: "Criado em"
-    subtotal: "Subtotal"
-    tax: "Imposto"
-    delivery_fee: "Taxa de entrega"
-    total: "Total"
-    balance_due: "Saldo a pagar"
-    service_visit: "Atendimento externo"
-    already_paid: "Pago"
-    order_type: "Tipo"
-    status: "Status"
-    payment_status: "Pagamento"
-    ticket: "Comanda"
-    print_ticket: "Imprimir comanda"
-    actions: "Ações"
-    payments: "Pagamentos"
-    events: "Histórico"
-    no_payments: "Nenhum pagamento registrado."
-    no_events: "Nenhum evento registrado."
-    none: "Nenhuma ordem de serviço até agora."
-    method: "Forma de pagamento"
-    amount: "Valor"
-    gateway_reference: "Referência"
-    gateway_reference_hint: "ID da transação (opcional)"
-    collect_payment: "Receber pagamento"
-    pay: "Pagar"
-    cancel_order: "Cancelar ordem de serviço"
-    refund: "Reembolsar"
-    refund_confirm: "Deseja reembolsar todos os pagamentos deste ordem de serviço?"
-    confirmed: "Ordem confirmada. Receba o pagamento."
-    paid: "Pagamento recebido. Ordem enviada para a oficina."
-    partial_payment: "Pagamento parcial registrado."
-    cancelled: "Ordem cancelada."
-    cancelled_override: "Ordem cancelada com estorno dos pagamentos."
-    refunded: "Ordem reembolsada."
-    cannot_cancel: "Este ordem de serviço não pode ser cancelado no estado atual."
-    cannot_refund: "Este ordem de serviço não pode ser reembolsado no estado atual."
-    statuses:
-      draft: "Rascunho"
-      open: "Aberto"
-      partially_paid: "Pago parcialmente"
-      paid: "Pago"
-      in_kitchen: "Em serviço"
-      ready: "Pronto"
-      completed: "Concluído"
-      cancelled: "Cancelado"
-      refunded: "Reembolsado"
-    payment_statuses:
-      pending: "Pendente"
-      partially_paid: "Parcial"
-      paid: "Pago"
-      refunded: "Reembolsado"
-    kitchen_statuses:
-      pending: "Aguardando"
-      in_progress: "Em preparo"
-      done: "Pronto"
-    order_types:
-      local: "Local"
-      service_visit: "Atendimento externo"
-      pickup: "Retirada"
-    service_visit_statuses:
-      pending: "Pendente"
-      in_service: "Em serviço"
-      done: "Concluído"
-    payment_methods:
-      cash: "Dinheiro"
-      pix: "Pix"
-      card: "Cartão"
-    events_list:
-      confirmed: "Ordem confirmada"
-      paid: "Pagamento recebido"
-      partially_paid: "Pagamento parcial"
-      cancelled: "Ordem cancelada"
-      refunded: "Ordem reembolsada"
-      discarded: "Rascunho descartado"
-      cooking_started: "Início do preparo"
-      ready: "Pronto para retirada"
-      completed: "Ordem concluída"
-
-  pos:
-    title: "Caixa"
-    cart: "Carrinho"
-    search_placeholder: "Buscar produtos…"
-    no_products: "Nenhum produto disponível."
-    add: "Adicionar"
-    update: "Atualizar"
-    remove: "Remover"
-    confirm: "Confirmar ordem de serviço"
-    quantity_for: "Quantidade de %{name}"
-    empty_cart: "O carrinho está vazio. Adicione produtos para começar."
-    added: "%{name} adicionado à ordem de serviço."
-    customer_label: "Cliente"
-    customer_attach: "Cliente da ordem de serviço"
-    customer_existing: "Cliente existente"
-    customer_select_placeholder: "Selecionar cliente…"
-    customer_attach_button: "Vincular"
-    customer_or: "ou crie um novo"
-    customer_create: "Criar cliente"
-    customer_name_placeholder: "Nome do cliente"
-    customer_profile: "Perfil"
-    customer_remove: "Remover"
-    customer_attached: "Cliente %{name} vinculado à ordem de serviço."
-    customer_created: "Cliente %{name} criado e vinculado à ordem de serviço."
-    shift_open: "Turno aberto em %{when}"
-    shift_closed_warning: "Nenhum turno aberto."
-    open_shift: "Abrir turno"
-
-  customers:
-    index:
-      title: "Clientes"
-      new: "Novo cliente"
-      name: "Nome"
-      phone: "Telefone"
-      search_placeholder: "Buscar por nome ou telefone…"
-      empty_title: "Nenhum cliente"
-      empty_message: "Cadastre o primeiro cliente para atender mais rápido no caixa."
-      orders: "ordens"
-    show:
-      back: "Voltar"
-      edit: "Editar"
-      orders_count: "Ordens"
-      total_spent: "Total gasto"
-      average_spend: "Ticket médio"
-      history: "Histórico de compras"
-      order: "Ordem"
-      no_history: "Nenhuma compra registrada ainda."
-    new:
-      title: "Novo cliente"
-      submit: "Criar cliente"
-    edit:
-      title: "Editar cliente"
-      submit: "Salvar cliente"
-    form:
-      phone_placeholder: "(11) 91234-5678"
-    created: "Cliente %{name} criado."
-    updated: "Cliente %{name} atualizado."
-    discarded: "Cliente %{name} arquivado."
-
-  cash_registers:
-    title: "Caixas"
-    shift: "Turno de caixa"
-    current_shift: "Turno atual"
-    history: "Histórico"
-    open_shift: "Abrir turno"
-    opened: "Turno aberto com sucesso."
-    closed: "Turno fechado."
-    movement_recorded: "Movimentação registrada."
-    opened_at: "Aberto em %{when}"
-    opened_at_short: "Aberto em"
-    closed_at_short: "Fechado em"
-    cashier: "Caixa"
-    status: "Status"
-    expected: "Esperado"
-    actual: "Contado"
-    drift: "Diferença"
-    cash_sales: "Vendas em dinheiro"
-    movements_balance: "Saldo de movimentações"
-    opening_amount: "Valor de abertura"
-    opening_hint: "Valor em caixa no início do turno"
-    actual_closing: "Valor contado no fechamento"
-    no_open_shift: "Nenhum turno aberto."
-    no_shifts: "Nenhum turno registrado."
-    no_movements: "Nenhuma movimentação registrada."
-    view_shift: "Ver turno"
-    back: "Voltar"
-    back_to_list: "Voltar à lista"
-    movements: "Movimentações"
-    when: "Quando"
-    category: "Categoria"
-    reason: "Motivo"
-    amount: "Valor"
-    movement_type: "Tipo"
-    record_movement: "Registrar movimentação"
-    save_movement: "Salvar movimentação"
-    close_title: "Fechar turno"
-    close_hint: "Valor esperado: %{expected}"
-    close_shift: "Fechar turno"
-    statuses:
-      open: "Aberto"
-      closed: "Fechado"
-      drifted: "Divergente"
-      reconciled: "Conferido"
-    categories:
-      refund: "Reembolso"
-      cash_drop: "Depósito"
-      payout: "Pagamento"
-      other_income: "Outra entrada"
-      other_expense: "Outra saída"
-    movement_types:
-      income: "Entrada"
-      expense: "Saída"
-    new:
-      title: "Abrir turno de caixa"
-    errors:
-      already_closed: "Este turno já foi fechado."
-
-  workshop:
-    title: "Oficina"
-    start: "Iniciar serviço"
-    ready_btn: "Marcar como pronto"
-    started: "Serviço iniciado."
-    ready: "Ordem marcada como pronta."
-    cannot_start: "Esta ordem não pode ser iniciada no estado atual."
-    cannot_ready: "Esta ordem não pode ser marcada como pronta no estado atual."
-    prep_time: "Serviço: %{elapsed}"
-    overdue: "Atrasado"
-    completed: "Concluídos recentemente"
-    none_completed: "Nenhuma ordem de serviço concluída ainda."
-    none_in_type: "Nenhuma ordem de serviço aguardando neste tipo."
-    finished_at: "Pronto às %{time}"
-    sound_on: "Som ligado"
-    sound_off: "Som desligado"
-    sound_hint: "Ative o som para receber um alerta quando novos ordem de serviços chegarem."
-  daily_reports:
-    title: "Relatório diário"
-    date: "Data"
-    date_hint: "Relatório do dia"
-    total_orders: "Ordens"
-    gross_total: "Vendas brutas"
-    refund_total: "Reembolsos"
-    net_total: "Total líquido"
-    by_method: "Vendas por forma de pagamento"
-    by_product: "Vendas por produto"
-    product: "Produto"
-    quantity: "Quantidade"
-    total: "Total"
-    method: "Forma de pagamento"
-    no_orders: "Nenhuma ordem de serviço registrada neste dia."
-    no_products: "Nenhuma venda de produto registrada."
-    no_methods: "Nenhum pagamento registrado."
-    shifts: "Turnos do dia"
-    cashier: "Caixa"
-    opened_at: "Aberto em"
-    closed_at: "Fechado em"
-    status: "Status"
-    no_shifts: "Nenhum turno registrado neste dia."
-    net_hint: "Vendas brutas menos reembolsos"
 
   time:
     formats:

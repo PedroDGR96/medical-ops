@@ -10,11 +10,11 @@ RSpec.describe User do
   describe "roles" do
     it "exposes role predicates" do
       owner = within_tenant { build(:user, :owner) }
-      cashier = within_tenant { build(:user, :cashier) }
+      receptionist = within_tenant { build(:user, :receptionist) }
 
       expect(owner).to be_owner
-      expect(cashier).to be_cashier
-      expect(owner).not_to be_cashier
+      expect(receptionist).to be_receptionist
+      expect(owner).not_to be_receptionist
     end
   end
 
@@ -35,7 +35,7 @@ RSpec.describe User do
       create(:business)
 
       within_tenant do
-        duplicate = User.new(email: "SHARED@example.test", name: "Dup", role: "cashier",
+        duplicate = User.new(email: "SHARED@example.test", name: "Dup", role: "receptionist",
                              password: "password123", password_confirmation: "password123")
 
         expect(duplicate).not_to be_valid

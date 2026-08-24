@@ -12,15 +12,19 @@ class ApplicationPolicy
     user.owner?
   end
 
-  def cashier?
-    user.cashier?
+  def admin?
+    user.admin?
   end
 
-  def workshop?
-    user.workshop?
+  def receptionist?
+    user.receptionist?
+  end
+
+  def doctor?
+    user.doctor?
   end
 
   def staff?
-    owner? || cashier? || workshop?
+    owner? || admin? || receptionist? || doctor?
   end
 end
