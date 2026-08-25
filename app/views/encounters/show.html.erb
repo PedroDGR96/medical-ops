@@ -1,0 +1,18 @@
+<div class="mx-auto max-w-2xl">
+  <p><%= link_to "← #{t('encounters.index.title')}", patient_encounters_path(@patient), class: "text-sm text-brand-600 dark:text-brand-400" %></p>
+  <h1 class="mt-2 text-2xl font-bold">
+    <%= I18n.l(@encounter.occurred_at.to_date, format: :short_br) %> <%= @encounter.occurred_at.strftime("%H:%M") %>
+  </h1>
+  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400"><%= @encounter.doctor.name %></p>
+
+  <dl class="card mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+    <% %i[anamnesis diagnosis prescription].each do |field| %>
+      <% if @encounter.public_send(field).present? %>
+        <div class="p-4">
+          <dt class="text-sm text-slate-500 dark:text-slate-400"><%= Encounter.human_attribute_name(field) %></dt>
+          <dd class="mt-1 whitespace-pre-line"><%= @encounter.public_send(field) %></dd>
+        </div>
+      <% end %>
+    <% end %>
+  </dl>
+</div>

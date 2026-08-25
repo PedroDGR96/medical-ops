@@ -7,7 +7,9 @@ Rails.application.routes.draw do
 
   root to: "home#index"
 
-  resources :patients, only: %i[index show new create]
+  resources :patients do
+    resources :encounters, only: %i[index show new create]
+  end
   resources :appointments, only: %i[index new create edit update]
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

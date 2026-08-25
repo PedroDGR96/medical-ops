@@ -53,6 +53,11 @@ en:
         status: "Status"
         reason: "Reason"
         notes: "Notes"
+      encounter:
+        occurred_at: "Date and time"
+        anamnesis: "Anamnesis"
+        diagnosis: "Diagnosis"
+        prescription: "Prescription"
     errors:
       models:
         appointment:
@@ -109,6 +114,17 @@ en:
       completed: "Completed"
       cancelled: "Cancelled"
       no_show: "No-show"
+
+  encounters:
+    chart_title: "Clinical notes"
+    created: "Note recorded."
+    index:
+      title: "Clinical notes"
+      empty: "No clinical notes recorded yet."
+    new:
+      title: "New clinical note"
+      short: "New note"
+      submit: "Record note"
 
   orders:
     customer: "Customer"

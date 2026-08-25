@@ -1,0 +1,41 @@
+class EncountersController < AuthenticatedController
+  before_action :set_patient
+
+  def index
+    authorize Encounter
+    @encounters = @patient.encounters.includes(:doctor).order(occurred_at: :desc)
+  end
+
+  def show
+    @encounter = @patient.encounters.find(params[:id])
+    authorize @encounter
+  end
+
+  def new
+    @encounter = @patient.encounters.new(doctor: current_user, occurred_at: Time.current)
+    authorize @encounter
+  end
+
+  def create
+    @encounter = @patient.encounters.new(encounter_params)
+    @encounter.doctor ||= current_user
+    authorize @encounter
+
+    if @encounter.save
+      AuditLog.record!(action: "encounter_created", resource: "encounter", resource_id: @encounter.id, actor: current_user)
+      redirect_to patient_encounter_path(@patient, @encounter), notice: t("encounters.created")
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def set_patient
+    @patient = Patient.find(params[:patient_id])
+  end
+
+  def encounter_params
+    params.require(:encounter).permit(:anamnesis, :diagnosis, :prescription, :occurred_at, :appointment_id)
+  end
+end

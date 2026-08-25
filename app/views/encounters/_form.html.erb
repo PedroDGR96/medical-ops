@@ -1,0 +1,36 @@
+<%= form_with(model: [@patient, encounter], class: "max-w-xl") do |f| %>
+  <% if encounter.errors.any? %>
+    <div class="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-700" role="alert">
+      <ul>
+        <% encounter.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= f.label :occurred_at, class: "label" %>
+    <%= f.datetime_local_field :occurred_at, class: "input", required: true %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :anamnesis, class: "label" %>
+    <%= f.text_area :anamnesis, rows: 3, class: "input" %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :diagnosis, class: "label" %>
+    <%= f.text_area :diagnosis, rows: 2, class: "input" %>
+  </div>
+
+  <div class="mb-6">
+    <%= f.label :prescription, class: "label" %>
+    <%= f.text_area :prescription, rows: 3, class: "input" %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= f.submit submit_label, class: "btn btn-primary" %>
+    <%= link_to t("common.back"), patient_path(@patient), class: "btn" %>
+  </div>
+<% end %>

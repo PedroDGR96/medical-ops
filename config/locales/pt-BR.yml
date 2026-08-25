@@ -97,6 +97,11 @@ pt-BR:
         status: "Status"
         reason: "Motivo"
         notes: "Observações"
+      encounter:
+        occurred_at: "Data e hora"
+        anamnesis: "Anamnese"
+        diagnosis: "Diagnóstico"
+        prescription: "Prescrição"
     errors:
       models:
         appointment:
@@ -241,6 +246,17 @@ pt-BR:
       completed: "Realizada"
       cancelled: "Cancelada"
       no_show: "Faltou"
+
+  encounters:
+    chart_title: "Evoluções clínicas"
+    created: "Evolução registrada."
+    index:
+      title: "Evoluções"
+      empty: "Nenhuma evolução clínica registrada ainda."
+    new:
+      title: "Nova evolução"
+      short: "Nova evolução"
+      submit: "Registrar evolução"
 
   errors:
     forbidden:

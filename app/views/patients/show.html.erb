@@ -50,4 +50,28 @@
       <p class="mt-3 text-sm text-slate-500 dark:text-slate-400"><%= t("patients.show.no_appointments") %></p>
     <% end %>
   </section>
+
+  <section class="mt-8">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold"><%= t("encounters.chart_title") %></h2>
+      <% if policy(Encounter).new? %>
+        <%= link_to t("encounters.new.short"), new_patient_encounter_path(@patient), class: "btn btn-primary btn-sm" %>
+      <% end %>
+    </div>
+    <% recent_encounters = @patient.encounters.order(occurred_at: :desc).limit(3) %>
+    <% if recent_encounters.any? %>
+      <ul class="card mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+        <% recent_encounters.each do |encounter| %>
+          <li class="p-4 text-sm">
+            <%= link_to patient_encounter_path(@patient, encounter) do %>
+              <%= I18n.l(encounter.occurred_at.to_date, format: :short_br) %> · <%= encounter.doctor.name %>
+              <% if encounter.diagnosis.present? %> — <%= truncate(encounter.diagnosis, length: 60) %><% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-3 text-sm text-slate-500 dark:text-slate-400"><%= t("encounters.index.empty") %></p>
+    <% end %>
+  </section>
 </div>
