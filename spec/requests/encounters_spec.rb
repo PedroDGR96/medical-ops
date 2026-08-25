@@ -71,12 +71,73 @@ RSpec.describe "Clinical notes", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Quadro febril")
     end
+
+    it "renders the edit form" do
+      encounter = Tenancy.with_business(business) do
+        create(:encounter, business: business, patient: patient, doctor: doctor)
+      end
+
+      get edit_patient_encounter_path(patient, encounter)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Editar evolução")
+    end
+
+    it "updates the encounter with checklist fields" do
+      encounter = Tenancy.with_business(business) do
+        create(:encounter, business: business, patient: patient, doctor: doctor)
+      end
+
+      patch patient_encounter_path(patient, encounter), params: {
+        encounter: {
+          allergies_confirmed: "1",
+          medications_reviewed: "1",
+          vital_signs_recorded: "0",
+          consent_given: "0",
+          pain_scale: 7,
+          symptoms_onset: "há 3 dias",
+          diagnosis: "Atualizado"
+        }
+      }
+
+      expect(response).to redirect_to(patient_encounter_path(patient, encounter))
+      follow_redirect!
+      expect(response.body).to include("Evolução atualizada.")
+
+      Tenancy.with_business(business) do
+        encounter.reload
+        expect(encounter).to be_allergies_confirmed
+        expect(encounter).to be_medications_reviewed
+        expect(encounter).not_to be_vital_signs_recorded
+        expect(encounter).not_to be_consent_given
+        expect(encounter.pain_scale).to eq(7)
+        expect(encounter.symptoms_onset).to eq("há 3 dias")
+        expect(encounter.diagnosis).to eq("Atualizado")
+        expect(AuditLog.exists?(action: "encounter_updated", resource_id: encounter.id)).to be(true)
+      end
+    end
+
+    it "re-renders the edit form on validation failure" do
+      encounter = Tenancy.with_business(business) do
+        create(:encounter, business: business, patient: patient, doctor: doctor)
+      end
+
+      patch patient_encounter_path(patient, encounter), params: {
+        encounter: { occurred_at: "" }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
   end
 
   context "as a receptionist" do
     before { login_as receptionist, scope: :user }
 
-    it "may read the chart but may not author notes" do
+    it "may read the chart but may not author or edit notes" do
+      encounter = Tenancy.with_business(business) do
+        create(:encounter, business: business, patient: patient, doctor: doctor)
+      end
+
       get patient_encounters_path(patient)
       expect(response).to have_http_status(:ok)
 
@@ -86,6 +147,12 @@ RSpec.describe "Clinical notes", type: :request do
       expect do
         post patient_encounters_path(patient), params: valid_params
       end.not_to change { Tenancy.with_business(business) { Encounter.count } }
+      expect(response).to have_http_status(:forbidden)
+
+      get edit_patient_encounter_path(patient, encounter)
+      expect(response).to have_http_status(:forbidden)
+
+      patch patient_encounter_path(patient, encounter), params: { encounter: { diagnosis: "test" } }
       expect(response).to have_http_status(:forbidden)
     end
   end

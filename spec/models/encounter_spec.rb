@@ -87,5 +87,45 @@ RSpec.describe Encounter do
         expect(encounter.intake_completion_percentage).to eq(50.0)
       end
     end
+
+    it "scopes intake_complete to fully checked encounters" do
+      Tenancy.with_business(business) do
+        complete = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          allergies_confirmed: true, medications_reviewed: true,
+          vital_signs_recorded: true, consent_given: true
+        )
+        incomplete = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          allergies_confirmed: true, medications_reviewed: false,
+          vital_signs_recorded: false, consent_given: false
+        )
+
+        expect(described_class.intake_complete.pluck(:id)).to include(complete.id)
+        expect(described_class.intake_complete.pluck(:id)).not_to include(incomplete.id)
+      end
+    end
+
+    it "scopes intake_pending to partially checked encounters" do
+      Tenancy.with_business(business) do
+        complete = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          allergies_confirmed: true, medications_reviewed: true,
+          vital_signs_recorded: true, consent_given: true
+        )
+        incomplete = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          allergies_confirmed: true, medications_reviewed: true,
+          vital_signs_recorded: false, consent_given: true
+        )
+
+        expect(described_class.intake_pending.pluck(:id)).to include(incomplete.id)
+        expect(described_class.intake_pending.pluck(:id)).not_to include(complete.id)
+      end
+    end
   end
 end

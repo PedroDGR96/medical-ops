@@ -256,6 +256,7 @@ pt-BR:
   encounters:
     chart_title: "Evoluções clínicas"
     created: "Evolução registrada."
+    updated: "Evolução atualizada."
     intake_checklist: "Checklist de recepção"
     allergies_confirmed: "Alergias confirmadas"
     medications_reviewed: "Medicamentos revisados"
@@ -269,6 +270,9 @@ pt-BR:
       title: "Nova evolução"
       short: "Nova evolução"
       submit: "Registrar evolução"
+    edit:
+      title: "Editar evolução"
+      submit: "Salvar alterações"
 
   errors:
     forbidden:

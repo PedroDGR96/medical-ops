@@ -15,6 +15,14 @@ class EncounterPolicy < ApplicationPolicy
     clinical?
   end
 
+  def edit?
+    clinical?
+  end
+
+  def update?
+    clinical?
+  end
+
   private
 
   # Clinical notes are authored by clinicians; admins manage exceptions.

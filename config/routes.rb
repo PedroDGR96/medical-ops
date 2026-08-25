@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   root to: "home#index"
 
   resources :patients do
-    resources :encounters, only: %i[index show new create]
+    resources :encounters, only: %i[index show new create edit update]
   end
   resources :appointments, only: %i[index new create edit update]
 

@@ -35,7 +35,7 @@ class Encounter < ApplicationRecord
   end
 
   def intake_completion_percentage
-    fields = [allergies_confirmed?, medications_reviewed?, vital_signs_recorded?, consent_given?]
+    fields = [ allergies_confirmed?, medications_reviewed?, vital_signs_recorded?, consent_given? ]
     (fields.count(&:itself).to_f / fields.size * 100).round(1)
   end
 end

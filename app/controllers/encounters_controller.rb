@@ -29,6 +29,23 @@ class EncountersController < AuthenticatedController
     end
   end
 
+  def edit
+    @encounter = @patient.encounters.find(params[:id])
+    authorize @encounter
+  end
+
+  def update
+    @encounter = @patient.encounters.find(params[:id])
+    authorize @encounter
+
+    if @encounter.update(encounter_params)
+      AuditLog.record!(action: "encounter_updated", resource: "encounter", resource_id: @encounter.id, actor: current_user)
+      redirect_to patient_encounter_path(@patient, @encounter), notice: t("encounters.updated")
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def set_patient
