@@ -229,7 +229,14 @@ CREATE TABLE public.encounters (
     diagnosis text,
     prescription text,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    pain_scale smallint,
+    allergies_confirmed boolean DEFAULT false NOT NULL,
+    medications_reviewed boolean DEFAULT false NOT NULL,
+    vital_signs_recorded boolean DEFAULT false NOT NULL,
+    consent_given boolean DEFAULT false NOT NULL,
+    symptoms_onset character varying,
+    CONSTRAINT encounters_pain_scale_range CHECK (((pain_scale IS NULL) OR ((pain_scale >= 0) AND (pain_scale <= 10))))
 );
 
 ALTER TABLE ONLY public.encounters FORCE ROW LEVEL SECURITY;
@@ -825,6 +832,7 @@ CREATE POLICY tenant_isolation ON public.patients USING ((business_id = (current
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260825120000'),
 ('20260824120000'),
 ('20260823120100'),
 ('20260823120000');

@@ -6,6 +6,40 @@
   <p class="mt-1 text-sm text-slate-500 dark:text-slate-400"><%= @encounter.doctor.name %></p>
 
   <dl class="card mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+    <% if @encounter.symptoms_onset.present? || @encounter.pain_scale.present? %>
+      <div class="p-4 grid grid-cols-2 gap-4">
+        <% if @encounter.symptoms_onset.present? %>
+          <div>
+            <dt class="text-sm text-slate-500 dark:text-slate-400"><%= Encounter.human_attribute_name(:symptoms_onset) %></dt>
+            <dd class="mt-1"><%= @encounter.symptoms_onset %></dd>
+          </div>
+        <% end %>
+        <% if @encounter.pain_scale.present? %>
+          <div>
+            <dt class="text-sm text-slate-500 dark:text-slate-400"><%= Encounter.human_attribute_name(:pain_scale) %></dt>
+            <dd class="mt-1"><%= @encounter.pain_scale %>/10</dd>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="p-4">
+      <dt class="text-sm text-slate-500 dark:text-slate-400 mb-2"><%= t("encounters.intake_checklist") %></dt>
+      <dd class="flex flex-wrap gap-2">
+        <% [
+          [:allergies_confirmed, @encounter.allergies_confirmed?],
+          [:medications_reviewed, @encounter.medications_reviewed?],
+          [:vital_signs_recorded, @encounter.vital_signs_recorded?],
+          [:consent_given, @encounter.consent_given?]
+        ].each do |key, done| %>
+          <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium
+            <%= done ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400' %>">
+            <%= done ? "✓" : "○" %> <%= t("encounters.#{key}") %>
+          </span>
+        <% end %>
+      </dd>
+    </div>
+
     <% %i[anamnesis diagnosis prescription].each do |field| %>
       <% if @encounter.public_send(field).present? %>
         <div class="p-4">

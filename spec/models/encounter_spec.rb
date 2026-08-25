@@ -43,4 +43,49 @@ RSpec.describe Encounter do
       expect(encounter).not_to be_valid
     end
   end
+
+  describe "checklist fields" do
+    it "validates pain_scale range" do
+      Tenancy.with_business(business) do
+        encounter = described_class.new(business: business, patient: patient, doctor: doctor,
+                                        occurred_at: Time.current, pain_scale: 11)
+        expect(encounter).not_to be_valid
+        expect(encounter.errors[:pain_scale]).to be_present
+      end
+    end
+
+    it "allows nil pain_scale" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(business: business, patient: patient, doctor: doctor,
+                                           occurred_at: Time.current, pain_scale: nil)
+        expect(encounter).to be_valid
+      end
+    end
+
+    it "tracks intake completion" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          allergies_confirmed: true, medications_reviewed: true,
+          vital_signs_recorded: true, consent_given: true
+        )
+        expect(encounter).to be_intake_complete
+        expect(encounter.intake_completion_percentage).to eq(100.0)
+      end
+    end
+
+    it "calculates partial intake completion" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          allergies_confirmed: true, medications_reviewed: true,
+          vital_signs_recorded: false, consent_given: false
+        )
+        expect(encounter).not_to be_intake_complete
+        expect(encounter.intake_completion_percentage).to eq(50.0)
+      end
+    end
+  end
 end

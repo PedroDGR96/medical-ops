@@ -58,6 +58,12 @@ en:
         anamnesis: "Anamnesis"
         diagnosis: "Diagnosis"
         prescription: "Prescription"
+        pain_scale: "Pain scale"
+        symptoms_onset: "Symptoms onset"
+        allergies_confirmed: "Allergies confirmed"
+        medications_reviewed: "Medications reviewed"
+        vital_signs_recorded: "Vital signs recorded"
+        consent_given: "Consent obtained"
     errors:
       models:
         appointment:
@@ -118,6 +124,12 @@ en:
   encounters:
     chart_title: "Clinical notes"
     created: "Note recorded."
+    intake_checklist: "Intake checklist"
+    allergies_confirmed: "Allergies confirmed"
+    medications_reviewed: "Medications reviewed"
+    vital_signs_recorded: "Vital signs recorded"
+    consent_given: "Consent obtained"
+    symptoms_onset_placeholder: "e.g., 2 weeks ago, since yesterday"
     index:
       title: "Clinical notes"
       empty: "No clinical notes recorded yet."

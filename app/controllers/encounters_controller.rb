@@ -36,6 +36,10 @@ class EncountersController < AuthenticatedController
   end
 
   def encounter_params
-    params.require(:encounter).permit(:anamnesis, :diagnosis, :prescription, :occurred_at, :appointment_id)
+    params.require(:encounter).permit(
+      :anamnesis, :diagnosis, :prescription, :occurred_at, :appointment_id,
+      :pain_scale, :symptoms_onset,
+      :allergies_confirmed, :medications_reviewed, :vital_signs_recorded, :consent_given
+    )
   end
 end

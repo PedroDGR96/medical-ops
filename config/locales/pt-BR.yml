@@ -102,6 +102,12 @@ pt-BR:
         anamnesis: "Anamnese"
         diagnosis: "Diagnóstico"
         prescription: "Prescrição"
+        pain_scale: "Escala de dor"
+        symptoms_onset: "Início dos sintomas"
+        allergies_confirmed: "Alergias confirmadas"
+        medications_reviewed: "Medicamentos revisados"
+        vital_signs_recorded: "Sinais vitais registrados"
+        consent_given: "Consentimento obtido"
     errors:
       models:
         appointment:
@@ -250,6 +256,12 @@ pt-BR:
   encounters:
     chart_title: "Evoluções clínicas"
     created: "Evolução registrada."
+    intake_checklist: "Checklist de recepção"
+    allergies_confirmed: "Alergias confirmadas"
+    medications_reviewed: "Medicamentos revisados"
+    vital_signs_recorded: "Sinais vitais registrados"
+    consent_given: "Consentimento obtido"
+    symptoms_onset_placeholder: "Ex: há 2 semanas, desde ontem"
     index:
       title: "Evoluções"
       empty: "Nenhuma evolução clínica registrada ainda."
