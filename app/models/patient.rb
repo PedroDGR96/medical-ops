@@ -21,4 +21,10 @@ class Patient < ApplicationRecord
     years -= 1 if today < birth_date + years.years
     years
   end
+
+  def formatted_cpf
+    return nil if cpf.blank?
+
+    cpf.gsub(/\A(\d{3})(\d{3})(\d{3})(\d{2})\z/, '\1.\2.\3-\4')
+  end
 end

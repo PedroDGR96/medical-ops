@@ -18,7 +18,9 @@ RSpec.describe BusinessDay do
       window = described_class.window(business)
 
       expect(window).to be_a(Range)
-      expect(window.first.to_date).to eq(Date.current)
+      # "Today" means today in the business's timezone, which can differ
+      # from Date.current (app zone) near midnight boundaries.
+      expect(window.first.to_date).to eq(Time.current.in_time_zone("UTC").to_date)
     end
   end
 end

@@ -36,6 +36,14 @@ RSpec.describe Patient do
       end
     end
 
+    it "renders the CPF formatted for the chart" do
+      Tenancy.with_business(business) do
+        patient = build(:patient, business: business, cpf: "11122233344")
+        expect(patient.formatted_cpf).to eq("111.222.333-44")
+        expect(build(:patient, :without_cpf, business: business).formatted_cpf).to be_nil
+      end
+    end
+
     it "rejects duplicate CPFs within the same business" do
       Tenancy.with_business(business) do
         create(:patient, business: business, cpf: "11122233344")
