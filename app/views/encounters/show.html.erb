@@ -33,7 +33,7 @@
         <% [
           [:allergies_confirmed, @encounter.allergies_confirmed?],
           [:medications_reviewed, @encounter.medications_reviewed?],
-          [:vital_signs_recorded, @encounter.vital_signs_recorded?],
+          [:vital_signs_recorded, @encounter.vital_signs.any?],
           [:consent_given, @encounter.consent_given?]
         ].each do |key, done| %>
           <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium
@@ -43,6 +43,34 @@
         <% end %>
       </dd>
     </div>
+
+    <% if @encounter.vital_signs.any? %>
+      <div class="p-4">
+        <dt class="text-sm text-slate-500 dark:text-slate-400 mb-2"><%= t("encounters.vital_signs.title") %></dt>
+        <% @encounter.vital_signs.order(measured_at: :desc).limit(1).each do |vs| %>
+          <dd class="grid grid-cols-2 gap-2 text-sm">
+            <% if vs.blood_pressure.present? %>
+              <div><span class="text-slate-500"><%= t("encounters.vital_signs.bp") %>:</span> <%= vs.blood_pressure %> mmHg</div>
+            <% end %>
+            <% if vs.heart_rate.present? %>
+              <div><span class="text-slate-500"><%= t("encounters.vital_signs.heart_rate") %>:</span> <%= vs.heart_rate %> bpm</div>
+            <% end %>
+            <% if vs.temperature.present? %>
+              <div><span class="text-slate-500"><%= t("encounters.vital_signs.temperature") %>:</span> <%= vs.temperature %> °C</div>
+            <% end %>
+            <% if vs.weight.present? %>
+              <div><span class="text-slate-500"><%= t("encounters.vital_signs.weight") %>:</span> <%= vs.weight %> kg</div>
+            <% end %>
+            <% if vs.height.present? %>
+              <div><span class="text-slate-500"><%= t("encounters.vital_signs.height") %>:</span> <%= vs.height %> cm</div>
+            <% end %>
+            <% if vs.oxygen_saturation.present? %>
+              <div><span class="text-slate-500"><%= t("encounters.vital_signs.oxygen_saturation") %>:</span> <%= vs.oxygen_saturation %>%</div>
+            <% end %>
+          </dd>
+        <% end %>
+      </div>
+    <% end %>
 
     <% %i[anamnesis diagnosis prescription].each do |field| %>
       <% if @encounter.public_send(field).present? %>

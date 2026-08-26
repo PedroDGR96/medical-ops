@@ -131,6 +131,16 @@ en:
     vital_signs_recorded: "Vital signs recorded"
     consent_given: "Consent obtained"
     symptoms_onset_placeholder: "e.g., 2 weeks ago, since yesterday"
+    vital_signs:
+      title: "Vital signs"
+      bp: "Blood pressure"
+      systolic: "Systolic"
+      diastolic: "Diastolic"
+      heart_rate: "Heart rate"
+      temperature: "Temperature"
+      weight: "Weight"
+      height: "Height"
+      oxygen_saturation: "SpO₂"
     index:
       title: "Clinical notes"
       empty: "No clinical notes recorded yet."

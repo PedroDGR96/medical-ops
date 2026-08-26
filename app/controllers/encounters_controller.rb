@@ -56,7 +56,11 @@ class EncountersController < AuthenticatedController
     params.require(:encounter).permit(
       :anamnesis, :diagnosis, :prescription, :occurred_at, :appointment_id,
       :pain_scale, :symptoms_onset,
-      :allergies_confirmed, :medications_reviewed, :vital_signs_recorded, :consent_given
+      :allergies_confirmed, :medications_reviewed, :consent_given,
+      vital_signs_attributes: %i[
+        id measured_at blood_pressure_systolic blood_pressure_diastolic
+        heart_rate temperature weight height oxygen_saturation _destroy
+      ]
     )
   end
 end

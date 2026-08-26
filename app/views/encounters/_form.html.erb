@@ -42,14 +42,47 @@
         <span class="text-sm"><%= t("encounters.medications_reviewed") %></span>
       </label>
       <label class="flex items-center gap-2">
-        <%= f.check_box :vital_signs_recorded, class: "rounded border-slate-300 text-teal-600 focus:ring-teal-500" %>
-        <span class="text-sm"><%= t("encounters.vital_signs_recorded") %></span>
-      </label>
-      <label class="flex items-center gap-2">
         <%= f.check_box :consent_given, class: "rounded border-slate-300 text-teal-600 focus:ring-teal-500" %>
         <span class="text-sm"><%= t("encounters.consent_given") %></span>
       </label>
     </div>
+  </div>
+
+  <div class="mb-4 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+    <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3"><%= t("encounters.vital_signs.title") %></h3>
+    <%= f.fields_for :vital_signs, encounter.vital_signs.build(measured_at: Time.current) do |vf| %>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <%= vf.label :blood_pressure_systolic, t("encounters.vital_signs.systolic"), class: "label" %>
+          <%= vf.number_field :blood_pressure_systolic, class: "input", min: 0, max: 300, placeholder: "mmHg" %>
+        </div>
+        <div>
+          <%= vf.label :blood_pressure_diastolic, t("encounters.vital_signs.diastolic"), class: "label" %>
+          <%= vf.number_field :blood_pressure_diastolic, class: "input", min: 0, max: 200, placeholder: "mmHg" %>
+        </div>
+        <div>
+          <%= vf.label :heart_rate, t("encounters.vital_signs.heart_rate"), class: "label" %>
+          <%= vf.number_field :heart_rate, class: "input", min: 0, max: 300, placeholder: "bpm" %>
+        </div>
+        <div>
+          <%= vf.label :temperature, t("encounters.vital_signs.temperature"), class: "label" %>
+          <%= vf.number_field :temperature, class: "input", step: 0.1, min: 30, max: 45, placeholder: "°C" %>
+        </div>
+        <div>
+          <%= vf.label :weight, t("encounters.vital_signs.weight"), class: "label" %>
+          <%= vf.number_field :weight, class: "input", step: 0.1, min: 0, max: 500, placeholder: "kg" %>
+        </div>
+        <div>
+          <%= vf.label :height, t("encounters.vital_signs.height"), class: "label" %>
+          <%= vf.number_field :height, class: "input", step: 0.1, min: 0, max: 300, placeholder: "cm" %>
+        </div>
+        <div>
+          <%= vf.label :oxygen_saturation, t("encounters.vital_signs.oxygen_saturation"), class: "label" %>
+          <%= vf.number_field :oxygen_saturation, class: "input", min: 0, max: 100, placeholder: "%" %>
+        </div>
+      </div>
+      <%= vf.hidden_field :measured_at, value: Time.current %>
+    <% end %>
   </div>
 
   <div class="mb-4">

@@ -10,10 +10,13 @@ class EncryptPatientPii < ActiveRecord::Migration[8.1]
   disable_ddl_transaction!
 
   def up
-    # Touch each patient to trigger AR::Encryption on existing plaintext rows.
-    # Must use save! (not update_column) to go through Active Record encryption.
-    Patient.unscoped.find_each do |patient|
-      patient.save!(validate: false, touch: false)
+    # Need to set RLS GUC before querying tenant tables.
+    Business.find_each do |business|
+      Tenancy.with_business(business) do
+        Patient.where(business: business).find_each do |patient|
+          patient.save!(validate: false, touch: false)
+        end
+      end
     end
   end
 

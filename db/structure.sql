@@ -321,6 +321,29 @@ CREATE TABLE public.users (
 
 
 --
+-- Name: vital_signs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.vital_signs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    encounter_id uuid NOT NULL,
+    measured_at timestamp(6) without time zone NOT NULL,
+    blood_pressure_systolic integer,
+    blood_pressure_diastolic integer,
+    heart_rate integer,
+    temperature numeric(4,1),
+    weight numeric(5,1),
+    height numeric(5,1),
+    oxygen_saturation integer,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+ALTER TABLE ONLY public.vital_signs FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: active_storage_attachments id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -435,6 +458,21 @@ ALTER TABLE ONLY public.tokens
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: vital_signs vital_signs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vital_signs
+    ADD CONSTRAINT vital_signs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: idx_on_business_id_encounter_id_measured_at_d90c532691; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_on_business_id_encounter_id_measured_at_d90c532691 ON public.vital_signs USING btree (business_id, encounter_id, measured_at);
 
 
 --
@@ -634,6 +672,20 @@ CREATE UNIQUE INDEX index_users_on_unlock_token ON public.users USING btree (unl
 
 
 --
+-- Name: index_vital_signs_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_vital_signs_on_business_id ON public.vital_signs USING btree (business_id);
+
+
+--
+-- Name: index_vital_signs_on_encounter_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_vital_signs_on_encounter_id ON public.vital_signs USING btree (encounter_id);
+
+
+--
 -- Name: appointments appointments_set_business_id; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -659,6 +711,13 @@ CREATE TRIGGER encounters_set_business_id BEFORE INSERT ON public.encounters FOR
 --
 
 CREATE TRIGGER patients_set_business_id BEFORE INSERT ON public.patients FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
+
+
+--
+-- Name: vital_signs vital_signs_set_business_id; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER vital_signs_set_business_id BEFORE INSERT ON public.vital_signs FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
 
 
 --
@@ -699,6 +758,14 @@ ALTER TABLE ONLY public.appointments
 
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT fk_rails_5973e49273 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: vital_signs fk_rails_61a048ba6a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vital_signs
+    ADD CONSTRAINT fk_rails_61a048ba6a FOREIGN KEY (business_id) REFERENCES public.businesses(id);
 
 
 --
@@ -766,6 +833,14 @@ ALTER TABLE ONLY public.encounters
 
 
 --
+-- Name: vital_signs fk_rails_f3043c375b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vital_signs
+    ADD CONSTRAINT fk_rails_f3043c375b FOREIGN KEY (encounter_id) REFERENCES public.encounters(id);
+
+
+--
 -- Name: users fk_rails_ffa8fa13ef; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -826,12 +901,27 @@ CREATE POLICY tenant_isolation ON public.patients USING ((business_id = (current
 
 
 --
+-- Name: vital_signs tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.vital_signs USING ((business_id = (current_setting('app.business_id'::text))::uuid)) WITH CHECK ((business_id = (current_setting('app.business_id'::text))::uuid));
+
+
+--
+-- Name: vital_signs; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.vital_signs ENABLE ROW LEVEL SECURITY;
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260825150000'),
+('20260825140000'),
 ('20260825120000'),
 ('20260824120000'),
 ('20260823120100'),

@@ -263,6 +263,16 @@ pt-BR:
     vital_signs_recorded: "Sinais vitais registrados"
     consent_given: "Consentimento obtido"
     symptoms_onset_placeholder: "Ex: há 2 semanas, desde ontem"
+    vital_signs:
+      title: "Sinais vitais"
+      bp: "Pressão arterial"
+      systolic: "Sistólica"
+      diastolic: "Diastólica"
+      heart_rate: "Frequência cardíaca"
+      temperature: "Temperatura"
+      weight: "Peso"
+      height: "Altura"
+      oxygen_saturation: "SpO₂"
     index:
       title: "Evoluções"
       empty: "Nenhuma evolução clínica registrada ainda."

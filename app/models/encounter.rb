@@ -5,6 +5,8 @@ class Encounter < ApplicationRecord
   belongs_to :patient
   belongs_to :doctor, class_name: "User"
   belongs_to :appointment, optional: true
+  has_many :vital_signs, dependent: :destroy
+  accepts_nested_attributes_for :vital_signs, reject_if: :all_blank, allow_destroy: true
 
   validates_parent_business_for(:patient, :doctor, :appointment)
 
@@ -19,23 +21,22 @@ class Encounter < ApplicationRecord
     where(
       allergies_confirmed: true,
       medications_reviewed: true,
-      vital_signs_recorded: true,
       consent_given: true
-    )
+    ).where(id: VitalSign.select(:encounter_id))
   }
 
   scope :intake_pending, -> {
     where(
-      "allergies_confirmed = false OR medications_reviewed = false OR vital_signs_recorded = false OR consent_given = false"
-    )
+      "allergies_confirmed = false OR medications_reviewed = false OR consent_given = false"
+    ).or(where.not(id: VitalSign.select(:encounter_id)))
   }
 
   def intake_complete?
-    allergies_confirmed? && medications_reviewed? && vital_signs_recorded? && consent_given?
+    allergies_confirmed? && medications_reviewed? && consent_given? && vital_signs.any?
   end
 
   def intake_completion_percentage
-    fields = [ allergies_confirmed?, medications_reviewed?, vital_signs_recorded?, consent_given? ]
+    fields = [ allergies_confirmed?, medications_reviewed?, consent_given?, vital_signs.any? ]
     (fields.count(&:itself).to_f / fields.size * 100).round(1)
   end
 end

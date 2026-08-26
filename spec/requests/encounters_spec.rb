@@ -92,7 +92,6 @@ RSpec.describe "Clinical notes", type: :request do
         encounter: {
           allergies_confirmed: "1",
           medications_reviewed: "1",
-          vital_signs_recorded: "0",
           consent_given: "0",
           pain_scale: 7,
           symptoms_onset: "há 3 dias",
@@ -108,7 +107,6 @@ RSpec.describe "Clinical notes", type: :request do
         encounter.reload
         expect(encounter).to be_allergies_confirmed
         expect(encounter).to be_medications_reviewed
-        expect(encounter).not_to be_vital_signs_recorded
         expect(encounter).not_to be_consent_given
         expect(encounter.pain_scale).to eq(7)
         expect(encounter.symptoms_onset).to eq("há 3 dias")

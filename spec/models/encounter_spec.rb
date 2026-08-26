@@ -68,7 +68,11 @@ RSpec.describe Encounter do
           business: business, patient: patient, doctor: doctor,
           occurred_at: Time.current,
           allergies_confirmed: true, medications_reviewed: true,
-          vital_signs_recorded: true, consent_given: true
+          consent_given: true
+        )
+        encounter.vital_signs.create!(
+          business: business, measured_at: Time.current,
+          heart_rate: 72, temperature: 36.5
         )
         expect(encounter).to be_intake_complete
         expect(encounter.intake_completion_percentage).to eq(100.0)
@@ -81,7 +85,7 @@ RSpec.describe Encounter do
           business: business, patient: patient, doctor: doctor,
           occurred_at: Time.current,
           allergies_confirmed: true, medications_reviewed: true,
-          vital_signs_recorded: false, consent_given: false
+          consent_given: false
         )
         expect(encounter).not_to be_intake_complete
         expect(encounter.intake_completion_percentage).to eq(50.0)
@@ -94,13 +98,14 @@ RSpec.describe Encounter do
           business: business, patient: patient, doctor: doctor,
           occurred_at: Time.current,
           allergies_confirmed: true, medications_reviewed: true,
-          vital_signs_recorded: true, consent_given: true
+          consent_given: true
         )
+        complete.vital_signs.create!(business: business, measured_at: Time.current, heart_rate: 72)
         incomplete = described_class.create!(
           business: business, patient: patient, doctor: doctor,
           occurred_at: Time.current,
           allergies_confirmed: true, medications_reviewed: false,
-          vital_signs_recorded: false, consent_given: false
+          consent_given: false
         )
 
         expect(described_class.intake_complete.pluck(:id)).to include(complete.id)
@@ -114,13 +119,14 @@ RSpec.describe Encounter do
           business: business, patient: patient, doctor: doctor,
           occurred_at: Time.current,
           allergies_confirmed: true, medications_reviewed: true,
-          vital_signs_recorded: true, consent_given: true
+          consent_given: true
         )
+        complete.vital_signs.create!(business: business, measured_at: Time.current, heart_rate: 72)
         incomplete = described_class.create!(
           business: business, patient: patient, doctor: doctor,
           occurred_at: Time.current,
           allergies_confirmed: true, medications_reviewed: true,
-          vital_signs_recorded: false, consent_given: true
+          consent_given: true
         )
 
         expect(described_class.intake_pending.pluck(:id)).to include(incomplete.id)
