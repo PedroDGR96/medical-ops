@@ -80,5 +80,43 @@
         </div>
       <% end %>
     <% end %>
+
+    <% if @encounter.discharged? %>
+      <div class="p-4">
+        <dt class="text-sm text-slate-500 dark:text-slate-400 mb-2"><%= t("encounters.discharge.title") %></dt>
+        <dd class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              <%= t("encounters.discharge.types.#{@encounter.discharge_type}") %>
+            </span>
+            <span class="text-sm text-slate-500"><%= l(@encounter.discharge_signed_at.to_date, format: :short_br) %></span>
+          </div>
+          <% if @encounter.discharge_diagnosis.present? %>
+            <div class="text-sm">
+              <span class="font-medium text-slate-700 dark:text-slate-300"><%= t("encounters.discharge.diagnosis") %>:</span>
+              <%= @encounter.discharge_diagnosis %>
+            </div>
+          <% end %>
+          <% if @encounter.discharge_medications.present? %>
+            <div class="text-sm">
+              <span class="font-medium text-slate-700 dark:text-slate-300"><%= t("encounters.discharge.medications") %>:</span>
+              <%= @encounter.discharge_medications %>
+            </div>
+          <% end %>
+          <% if @encounter.discharge_instructions.present? %>
+            <div class="text-sm">
+              <span class="font-medium text-slate-700 dark:text-slate-300"><%= t("encounters.discharge.instructions") %>:</span>
+              <%= @encounter.discharge_instructions %>
+            </div>
+          <% end %>
+          <% if @encounter.follow_up_date.present? %>
+            <div class="text-sm">
+              <span class="font-medium text-slate-700 dark:text-slate-300"><%= t("encounters.discharge.follow_up_date") %>:</span>
+              <%= l(@encounter.follow_up_date, format: :short_br) %>
+            </div>
+          <% end %>
+        </dd>
+      </div>
+    <% end %>
   </dl>
 </div>

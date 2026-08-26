@@ -57,6 +57,8 @@ class EncountersController < AuthenticatedController
       :anamnesis, :diagnosis, :prescription, :occurred_at, :appointment_id,
       :pain_scale, :symptoms_onset,
       :allergies_confirmed, :medications_reviewed, :consent_given,
+      :discharge_diagnosis, :discharge_medications, :discharge_instructions,
+      :follow_up_date, :discharge_type, :discharge_signed_at, :discharge_signed_by_id,
       vital_signs_attributes: %i[
         id measured_at blood_pressure_systolic blood_pressure_diastolic
         heart_rate temperature weight height oxygen_saturation _destroy

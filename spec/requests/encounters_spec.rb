@@ -126,6 +126,53 @@ RSpec.describe "Clinical notes", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    it "updates the encounter with discharge fields" do
+      encounter = Tenancy.with_business(business) do
+        create(:encounter, business: business, patient: patient, doctor: doctor)
+      end
+
+      patch patient_encounter_path(patient, encounter), params: {
+        encounter: {
+          discharge_type: "alta_melhorado",
+          discharge_diagnosis: "Pneumonia bacteriana",
+          discharge_medications: "Amoxicilina 500mg 8/8h por 7 dias",
+          discharge_instructions: "Repouso por 5 dias, retornar se piorar",
+          follow_up_date: 7.days.from_now.to_date.to_s,
+          discharge_signed_at: Time.current.strftime("%Y-%m-%dT%H:%M")
+        }
+      }
+
+      expect(response).to redirect_to(patient_encounter_path(patient, encounter))
+      follow_redirect!
+      expect(response.body).to include("Evolução atualizada.")
+
+      Tenancy.with_business(business) do
+        encounter.reload
+        expect(encounter.discharge_type).to eq("alta_melhorado")
+        expect(encounter.discharge_diagnosis).to eq("Pneumonia bacteriana")
+        expect(encounter.discharge_medications).to eq("Amoxicilina 500mg 8/8h por 7 dias")
+        expect(encounter.discharge_instructions).to eq("Repouso por 5 dias, retornar se piorar")
+        expect(encounter.follow_up_date).to be_present
+        expect(encounter.discharge_signed_at).to be_present
+        expect(AuditLog.exists?(action: "encounter_updated", resource_id: encounter.id)).to be(true)
+      end
+    end
+
+    it "shows discharge information when discharged" do
+      encounter = Tenancy.with_business(business) do
+        create(:encounter, business: business, patient: patient, doctor: doctor,
+               discharge_type: "alta_melhorado",
+               discharge_diagnosis: "Pneumonia",
+               discharge_signed_at: Time.current)
+      end
+
+      get patient_encounter_path(patient, encounter)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Resumo de alta")
+      expect(response.body).to include("Pneumonia")
+    end
   end
 
   context "as a receptionist" do

@@ -236,6 +236,13 @@ CREATE TABLE public.encounters (
     vital_signs_recorded boolean DEFAULT false NOT NULL,
     consent_given boolean DEFAULT false NOT NULL,
     symptoms_onset character varying,
+    discharge_diagnosis text,
+    discharge_medications text,
+    discharge_instructions text,
+    follow_up_date date,
+    discharge_type character varying,
+    discharge_signed_at timestamp(6) without time zone,
+    discharge_signed_by_id uuid,
     CONSTRAINT encounters_pain_scale_range CHECK (((pain_scale IS NULL) OR ((pain_scale >= 0) AND (pain_scale <= 10))))
 );
 
@@ -920,6 +927,7 @@ ALTER TABLE public.vital_signs ENABLE ROW LEVEL SECURITY;
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260825160000'),
 ('20260825150000'),
 ('20260825140000'),
 ('20260825120000'),

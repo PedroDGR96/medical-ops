@@ -131,6 +131,20 @@ en:
     vital_signs_recorded: "Vital signs recorded"
     consent_given: "Consent obtained"
     symptoms_onset_placeholder: "e.g., 2 weeks ago, since yesterday"
+    discharge:
+      title: "Discharge summary"
+      type: "Discharge type"
+      types:
+        alta_melhorado: "Discharged improved"
+        alta_condicionada: "Conditional discharge"
+        alta_pedido: "Discharged at patient request"
+        transferencia: "Transferred"
+        obito: "Deceased"
+      diagnosis: "Discharge diagnosis"
+      medications: "Discharge medications"
+      instructions: "Patient instructions"
+      follow_up_date: "Follow-up date"
+      signed_at: "Signed at"
     vital_signs:
       title: "Vital signs"
       bp: "Blood pressure"

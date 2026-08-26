@@ -134,4 +134,76 @@ RSpec.describe Encounter do
       end
     end
   end
+
+  describe "discharge fields" do
+    it "validates discharge_type inclusion" do
+      Tenancy.with_business(business) do
+        encounter = described_class.new(business: business, patient: patient, doctor: doctor,
+                                        occurred_at: Time.current, discharge_type: "invalid")
+        expect(encounter).not_to be_valid
+        expect(encounter.errors[:discharge_type]).to be_present
+      end
+    end
+
+    it "allows valid discharge_type" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current, discharge_type: "alta_melhorado"
+        )
+        expect(encounter).to be_valid
+      end
+    end
+
+    it "allows nil discharge_type" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current, discharge_type: nil
+        )
+        expect(encounter).to be_valid
+      end
+    end
+
+    it "tracks discharge completion" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          discharge_diagnosis: "Pneumonia",
+          discharge_medications: "Amoxicilina 500mg 8/8h por 7 dias",
+          discharge_instructions: "Repouso por 5 dias, retornar se piorar",
+          discharge_type: "alta_melhorado",
+          discharge_signed_at: Time.current
+        )
+        expect(encounter).to be_discharge_complete
+        expect(encounter.discharge_completion_percentage).to eq(100.0)
+        expect(encounter).to be_discharged
+      end
+    end
+
+    it "calculates partial discharge completion" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current,
+          discharge_diagnosis: "Pneumonia",
+          discharge_medications: "Amoxicilina",
+          discharge_type: "alta_melhorado"
+        )
+        expect(encounter).not_to be_discharge_complete
+        expect(encounter.discharge_completion_percentage).to eq(60.0)
+      end
+    end
+
+    it "returns not discharged when no signed_at" do
+      Tenancy.with_business(business) do
+        encounter = described_class.create!(
+          business: business, patient: patient, doctor: doctor,
+          occurred_at: Time.current
+        )
+        expect(encounter).not_to be_discharged
+      end
+    end
+  end
 end

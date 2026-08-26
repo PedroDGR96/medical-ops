@@ -158,6 +158,7 @@ pt-BR:
     dismiss: "Fechar"
     skip_to_content: "Ir para o conteúdo"
     included: "Incluído"
+    select_placeholder: "Selecione…"
 
   roles:
     owner: "proprietário"
@@ -263,6 +264,20 @@ pt-BR:
     vital_signs_recorded: "Sinais vitais registrados"
     consent_given: "Consentimento obtido"
     symptoms_onset_placeholder: "Ex: há 2 semanas, desde ontem"
+    discharge:
+      title: "Resumo de alta"
+      type: "Tipo de alta"
+      types:
+        alta_melhorado: "Alta melhorado"
+        alta_condicionada: "Alta condicionada"
+        alta_pedido: "Alta a pedido"
+        transferencia: "Transferência"
+        obito: "Óbito"
+      diagnosis: "Diagnóstico de alta"
+      medications: "Medicamentos na alta"
+      instructions: "Orientações ao paciente"
+      follow_up_date: "Data de retorno"
+      signed_at: "Assinado em"
     vital_signs:
       title: "Sinais vitais"
       bp: "Pressão arterial"
