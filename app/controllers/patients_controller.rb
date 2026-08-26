@@ -4,8 +4,13 @@ class PatientsController < AuthenticatedController
   def index
     authorize Patient
     scope = Patient.order(:full_name)
-    scope = scope.where("full_name ILIKE ?", "%#{params[:q]}%") if params[:q].present?
-    @patients = scope
+    # LGPD: full_name is encrypted — filter in Ruby, not SQL ILIKE.
+    # Acceptable for clinic-scale patient lists (hundreds, not millions).
+    @patients = if params[:q].present?
+                  scope.select { |p| p.full_name.downcase.include?(params[:q].downcase) }
+    else
+                  scope
+    end
   end
 
   def show

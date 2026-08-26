@@ -62,7 +62,8 @@ RSpec.describe "Receptionist day flow", type: :request do
 
     # A second walk-in books 11:00; later she no-shows.
     post patients_path, params: { patient: { full_name: "Bruno Lima" } }
-    bruno = Tenancy.with_business(business) { Patient.find_by!(full_name: "Bruno Lima") }
+    # LGPD: full_name is non-deterministic encrypted — use Patient.last, not find_by!
+    bruno = Tenancy.with_business(business) { Patient.last }
     post appointments_path, params: { appointment: {
       patient_id: bruno.id, doctor_id: doctor.id,
       starts_at: tomorrow.in_time_zone.change(hour: 11), duration_minutes: 30

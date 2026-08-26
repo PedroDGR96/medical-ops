@@ -5,6 +5,15 @@ class Patient < ApplicationRecord
   has_many :appointments, dependent: :destroy
   has_many :encounters, dependent: :destroy
 
+  # LGPD: field-level encryption at rest (docs/lgpd-backlog.md)
+  # CPF is deterministic for uniqueness lookups; others non-deterministic.
+  # full_name is non-deterministic — search filtered in Ruby (clinic-scale).
+  encrypts :cpf, deterministic: true
+  encrypts :full_name
+  encrypts :phone
+  encrypts :email
+  encrypts :notes
+
   before_validation { self.cpf = cpf.delete("^0-9") if cpf.present? }
 
   validates :full_name, presence: true
