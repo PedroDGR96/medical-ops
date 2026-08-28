@@ -215,6 +215,49 @@ CREATE TABLE public.businesses (
 
 
 --
+-- Name: consent_records; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.consent_records (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    user_id uuid,
+    data_subject_email character varying,
+    consent_type character varying NOT NULL,
+    consent_version character varying NOT NULL,
+    consent_text_hash character varying NOT NULL,
+    granted boolean DEFAULT true NOT NULL,
+    ip_address character varying,
+    user_agent character varying,
+    withdrawn_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: data_subject_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.data_subject_requests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    user_id uuid,
+    data_subject_email character varying NOT NULL,
+    request_type character varying NOT NULL,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    description text,
+    response_notes text,
+    deadline_at timestamp(6) without time zone NOT NULL,
+    completed_at timestamp(6) without time zone,
+    ip_address character varying,
+    user_agent character varying,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
 -- Name: encounters; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -268,6 +311,29 @@ CREATE TABLE public.patients (
 );
 
 ALTER TABLE ONLY public.patients FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: privacy_incidents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.privacy_incidents (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    title character varying NOT NULL,
+    description text NOT NULL,
+    severity character varying DEFAULT 'low'::character varying NOT NULL,
+    status character varying DEFAULT 'detected'::character varying NOT NULL,
+    affected_data_categories text[] DEFAULT '{}'::text[],
+    affected_subjects_count integer DEFAULT 0,
+    anpd_notified_at timestamp(6) without time zone,
+    anpd_notification_deadline timestamp(6) without time zone,
+    subjects_notified_at timestamp(6) without time zone,
+    remediation_notes text,
+    detected_at timestamp(6) without time zone NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
 
 
 --
@@ -428,6 +494,22 @@ ALTER TABLE ONLY public.businesses
 
 
 --
+-- Name: consent_records consent_records_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_records
+    ADD CONSTRAINT consent_records_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: data_subject_requests data_subject_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.data_subject_requests
+    ADD CONSTRAINT data_subject_requests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: encounters encounters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -441,6 +523,14 @@ ALTER TABLE ONLY public.encounters
 
 ALTER TABLE ONLY public.patients
     ADD CONSTRAINT patients_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: privacy_incidents privacy_incidents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.privacy_incidents
+    ADD CONSTRAINT privacy_incidents_pkey PRIMARY KEY (id);
 
 
 --
@@ -473,6 +563,20 @@ ALTER TABLE ONLY public.users
 
 ALTER TABLE ONLY public.vital_signs
     ADD CONSTRAINT vital_signs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: idx_consent_records_on_biz_email_type; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_consent_records_on_biz_email_type ON public.consent_records USING btree (business_id, data_subject_email, consent_type);
+
+
+--
+-- Name: idx_dsr_on_deadline_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_dsr_on_deadline_pending ON public.data_subject_requests USING btree (deadline_at) WHERE ((status)::text = 'pending'::text);
 
 
 --
@@ -567,6 +671,34 @@ CREATE INDEX index_audit_logs_on_business_id_and_created_at ON public.audit_logs
 
 
 --
+-- Name: index_consent_records_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_consent_records_on_business_id ON public.consent_records USING btree (business_id);
+
+
+--
+-- Name: index_consent_records_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_consent_records_on_user_id ON public.consent_records USING btree (user_id);
+
+
+--
+-- Name: index_data_subject_requests_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_data_subject_requests_on_business_id ON public.data_subject_requests USING btree (business_id);
+
+
+--
+-- Name: index_data_subject_requests_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_data_subject_requests_on_user_id ON public.data_subject_requests USING btree (user_id);
+
+
+--
 -- Name: index_encounters_on_appointment_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -627,6 +759,13 @@ CREATE INDEX index_patients_on_business_id ON public.patients USING btree (busin
 --
 
 CREATE INDEX index_patients_on_business_id_and_full_name ON public.patients USING btree (business_id, full_name);
+
+
+--
+-- Name: index_privacy_incidents_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_privacy_incidents_on_business_id ON public.privacy_incidents USING btree (business_id);
 
 
 --
@@ -736,6 +875,14 @@ ALTER TABLE ONLY public.encounters
 
 
 --
+-- Name: consent_records fk_rails_282f08b4f7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_records
+    ADD CONSTRAINT fk_rails_282f08b4f7 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: encounters fk_rails_48f5b41c23; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -749,6 +896,14 @@ ALTER TABLE ONLY public.encounters
 
 ALTER TABLE ONLY public.patients
     ADD CONSTRAINT fk_rails_4912b05ba8 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: consent_records fk_rails_57c104c14a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.consent_records
+    ADD CONSTRAINT fk_rails_57c104c14a FOREIGN KEY (business_id) REFERENCES public.businesses(id);
 
 
 --
@@ -773,6 +928,14 @@ ALTER TABLE ONLY public.audit_logs
 
 ALTER TABLE ONLY public.vital_signs
     ADD CONSTRAINT fk_rails_61a048ba6a FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: data_subject_requests fk_rails_63ad2f354d; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.data_subject_requests
+    ADD CONSTRAINT fk_rails_63ad2f354d FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -824,11 +987,27 @@ ALTER TABLE ONLY public.appointments
 
 
 --
+-- Name: privacy_incidents fk_rails_cacac7d798; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.privacy_incidents
+    ADD CONSTRAINT fk_rails_cacac7d798 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
 -- Name: tokens fk_rails_ceb21ae632; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.tokens
     ADD CONSTRAINT fk_rails_ceb21ae632 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
+
+
+--
+-- Name: data_subject_requests fk_rails_d83c35524b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.data_subject_requests
+    ADD CONSTRAINT fk_rails_d83c35524b FOREIGN KEY (business_id) REFERENCES public.businesses(id);
 
 
 --
@@ -927,6 +1106,7 @@ ALTER TABLE public.vital_signs ENABLE ROW LEVEL SECURITY;
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260826040000'),
 ('20260825160000'),
 ('20260825150000'),
 ('20260825140000'),
