@@ -28,6 +28,8 @@
 #       enabled: "ON"
 
 en:
+  app:
+    name: "Medical Ops"
   hello: "Hello world"
 
   activerecord:
