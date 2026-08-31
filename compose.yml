@@ -17,6 +17,11 @@ x-rails: &rails
     # block untrusted libvips operations even if a future regression
     # reintroduces attacker-controlled variant parameters.
     VIPS_BLOCK_UNTRUSTED: "1"
+    # LGPD field-level encryption key base. Fixed per-project value so
+    # ActiveRecord::Encryption derives the SAME key across every boot/restart
+    # (the app has no master.key; without this, secret_key_base is auto-generated
+    # and unstable, which makes patient ciphertext undecryptable on later boots).
+    ACTIVE_RECORD_ENCRYPTION_KEY_BASE: QJK3DdXA-WFBswDJ6wZ5M7MoH6frF9DD-tdSLrSU-RrNN98MSqCxxwXlMVPtZonP
   depends_on:
     db:
       condition: service_healthy
