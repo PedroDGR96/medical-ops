@@ -107,4 +107,7 @@ RSpec.describe Appointment do
       end
     end
   end
+
+  context "minimal valid block" do
+  end
 end
