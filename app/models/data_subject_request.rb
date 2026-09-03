@@ -3,6 +3,9 @@ class DataSubjectRequest < ApplicationRecord
 
   belongs_to :user, optional: true
 
+  attribute :ip_address
+  attribute :user_agent
+
   REQUEST_TYPES = %w[access correction deletion portability revocation].freeze
   STATUSES = %w[pending in_progress completed rejected].freeze
   LGPD_DEADLINE_DAYS = 15
