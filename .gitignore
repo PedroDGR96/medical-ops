@@ -37,3 +37,14 @@ coverage/
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# Autonomous loop runtime artifacts (per-run; never tracked, must not dirty
+# the working tree or the loop's patch preflight rejects every patch).
+/loop-findings.md
+/loop.err
+/loop.pid
+/loop.stdout
+/overnight-monitor.log
+
+# Local DB backups (operator-owned; kept on disk, not committed).
+/patients-backup-*.sql
