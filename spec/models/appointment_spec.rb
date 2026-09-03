@@ -8,35 +8,43 @@ RSpec.describe Appointment do
   let(:doctor) { Tenancy.with_business(business) { create(:user, :doctor, business: business) } }
 
   describe "validations" do
-    it "requires starts_at, a patient and a doctor" do
-      Tenancy.with_business(business) do
-        appointment = described_class.new
-        expect(appointment).not_to be_valid
-        expect(appointment.errors[:starts_at]).to be_present
+    describe "required fields" do
+      it "requires starts_at, a patient and a doctor" do
+        Tenancy.with_business(business) do
+          appointment = described_class.new
+          expect(appointment).not_to be_valid
+          expect(appointment.errors[:starts_at]).to be_present
+        end
       end
     end
 
-    it "rejects non-positive durations" do
-      Tenancy.with_business(business) do
-        appointment = build(:appointment, business: business, patient: patient, doctor: doctor, duration_minutes: 0)
-        expect(appointment).not_to be_valid
+    describe "rejects non-positive durations" do
+      it "duration must be positive" do
+        Tenancy.with_business(business) do
+          appointment = build(:appointment, business: business, patient: patient, doctor: doctor, duration_minutes: 0)
+          expect(appointment).not_to be_valid
+        end
       end
     end
 
-    it "rejects a doctor without the doctor role" do
-      receptionist = Tenancy.with_business(business) { create(:user, :receptionist, business: business) }
-      Tenancy.with_business(business) do
-        appointment = build(:appointment, business: business, patient: patient, doctor: receptionist)
-        expect(appointment).not_to be_valid
-        expect(appointment.errors[:doctor]).to be_present
+    describe "rejects a doctor without the doctor role" do
+      it "doctor must have the doctor role" do
+        receptionist = Tenancy.with_business(business) { create(:user, :receptionist, business: business) }
+        Tenancy.with_business(business) do
+          appointment = build(:appointment, business: business, patient: patient, doctor: receptionist)
+          expect(appointment).not_to be_valid
+          expect(appointment.errors[:doctor]).to be_present
+        end
       end
     end
 
-    it "refuses a patient from another business" do
-      other_patient = Tenancy.with_business(create(:business)) { create(:patient) }
-      Tenancy.with_business(business) do
-        appointment = build(:appointment, business: business, patient: other_patient, doctor: doctor)
-        expect(appointment).not_to be_valid
+    describe "refuses a patient from another business" do
+      it "patient must belong to the same business" do
+        other_patient = Tenancy.with_business(create(:business)) { create(:patient) }
+        Tenancy.with_business(business) do
+          appointment = build(:appointment, business: business, patient: other_patient, doctor: doctor)
+          expect(appointment).not_to be_valid
+        end
       end
     end
   end
