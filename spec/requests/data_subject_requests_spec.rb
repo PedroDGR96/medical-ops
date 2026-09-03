@@ -136,5 +136,18 @@ RSpec.describe "Data Subject Requests", type: :request do
       expect(reloaded.status).to eq("completed")
       expect(reloaded.completed_at).to be_present
     end
+
+    it "forbids cashier from updating DSARs" do
+      dsar = Tenancy.with_business(business) do
+        create(:data_subject_request, business: business)
+      end
+
+      login_as cashier, scope: :user
+      patch "/data_subject_requests/#{dsar.id}", params: {
+        data_subject_request: { status: "in_progress" }
+      }
+
+      expect(response).to have_http_status(:forbidden)
+    end
   end
 end
