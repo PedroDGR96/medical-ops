@@ -3,11 +3,12 @@ class Appointment < ApplicationRecord
   include SoftDelete
   include TenantChild
 
-  STATUSES = %w[scheduled confirmed completed cancelled no_show].freeze
+  STATUSES = %w[scheduled confirmed checked_in completed cancelled no_show].freeze
 
   ALLOWED_TRANSITIONS = {
-    "scheduled" => %w[confirmed completed cancelled no_show],
+    "scheduled" => %w[confirmed checked_in completed cancelled no_show],
     "confirmed" => %w[completed cancelled no_show],
+    "checked_in" => %w[completed cancelled no_show],
     "completed" => [],
     "cancelled" => [],
     "no_show" => []
