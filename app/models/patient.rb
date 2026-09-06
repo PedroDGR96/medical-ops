@@ -4,6 +4,7 @@ class Patient < ApplicationRecord
 
   has_many :appointments, dependent: :destroy
   has_many :encounters, dependent: :destroy
+  has_many :consent_records, dependent: :destroy
 
   # LGPD: field-level encryption at rest (docs/lgpd-backlog.md)
   # CPF is deterministic for uniqueness lookups; others non-deterministic.
