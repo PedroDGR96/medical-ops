@@ -7,7 +7,7 @@
     <span aria-hidden="true">📅</span>
     <span><%= t("layouts.nav.agenda", default: "Agenda") %></span>
   <% end %>
-  <%= link_to settings_path, class: "flex flex-col items-center gap-0.5 px-2 py-1 text-xs min-w-[56px] min-h-[48px] justify-center #{request.path == settings_path ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}" do %>
+  <%= link_to edit_settings_path, class: "flex flex-col items-center gap-0.5 px-2 py-1 text-xs min-w-[56px] min-h-[48px] justify-center #{request.path == edit_settings_path ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}" do %>
     <span aria-hidden="true">⚙️</span>
     <span><%= t("layouts.nav.settings", default: "Ajustes") %></span>
   <% end %>
