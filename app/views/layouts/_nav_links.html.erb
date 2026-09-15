@@ -4,4 +4,5 @@
 <% if current_user.owner? || current_user.admin? %>
   <%= link_to t("layouts.nav.staff"), users_path, class: nav_link_class(request.path.start_with?(users_path)) %>
   <%= link_to t("layouts.nav.settings"), edit_settings_path, class: nav_link_class(request.path.start_with?(settings_path)) %>
+  <%= link_to t("layouts.nav.integrations"), edit_integrations_path, class: nav_link_class(request.path.start_with?(integrations_path)) %>
 <% end %>

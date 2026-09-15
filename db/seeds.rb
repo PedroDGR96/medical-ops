@@ -106,4 +106,14 @@ Tenancy.with_business(business) do
   end
 
   puts "Medical demo data ready: #{patients.size} patients, #{Appointment.count} appointments, #{Encounter.count} encounters."
+
+  # ---- Integration settings (mock adapter mode by default) ----
+  IntegrationSetting::PROVIDER_KEYS.each do |provider_key|
+    business.integration_settings.find_or_create_by!(provider_key: provider_key) do |setting|
+      setting.enabled = true
+      setting.credentials = {}
+    end
+  end
+
+  puts "Integration settings ready for #{business.name}."
 end

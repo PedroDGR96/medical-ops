@@ -210,7 +210,8 @@ CREATE TABLE public.businesses (
     active boolean DEFAULT true NOT NULL,
     discarded_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    integration_adapter_mode character varying DEFAULT 'mock'::character varying NOT NULL
 );
 
 
@@ -294,6 +295,23 @@ CREATE TABLE public.encounters (
 );
 
 ALTER TABLE ONLY public.encounters FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: integration_settings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.integration_settings (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    business_id uuid NOT NULL,
+    provider_key character varying NOT NULL,
+    credentials jsonb DEFAULT '{}'::jsonb,
+    enabled boolean DEFAULT true NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+ALTER TABLE ONLY public.integration_settings FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -524,6 +542,14 @@ ALTER TABLE ONLY public.encounters
 
 
 --
+-- Name: integration_settings integration_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_settings
+    ADD CONSTRAINT integration_settings_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: patients patients_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -747,6 +773,20 @@ CREATE INDEX index_encounters_on_patient_id_and_occurred_at ON public.encounters
 
 
 --
+-- Name: index_integration_settings_on_business_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_integration_settings_on_business_id ON public.integration_settings USING btree (business_id);
+
+
+--
+-- Name: index_integration_settings_on_business_id_and_provider_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_integration_settings_on_business_id_and_provider_key ON public.integration_settings USING btree (business_id, provider_key);
+
+
+--
 -- Name: index_patients_on_business_and_cpf_live; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -873,6 +913,13 @@ CREATE TRIGGER encounters_set_business_id BEFORE INSERT ON public.encounters FOR
 
 
 --
+-- Name: integration_settings integration_settings_set_business_id; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER integration_settings_set_business_id BEFORE INSERT ON public.integration_settings FOR EACH ROW EXECUTE FUNCTION public.assign_business_id_from_guc();
+
+
+--
 -- Name: patients patients_set_business_id; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -899,6 +946,14 @@ CREATE TRIGGER vital_signs_set_business_id BEFORE INSERT ON public.vital_signs F
 
 ALTER TABLE ONLY public.encounters
     ADD CONSTRAINT fk_rails_07f0e3544e FOREIGN KEY (appointment_id) REFERENCES public.appointments(id);
+
+
+--
+-- Name: integration_settings fk_rails_10f8876694; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.integration_settings
+    ADD CONSTRAINT fk_rails_10f8876694 FOREIGN KEY (business_id) REFERENCES public.businesses(id);
 
 
 --
@@ -1092,6 +1147,12 @@ ALTER TABLE public.data_subject_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.encounters ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: integration_settings; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.integration_settings ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: patients; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -1139,6 +1200,13 @@ CREATE POLICY tenant_isolation ON public.encounters USING ((business_id = (curre
 
 
 --
+-- Name: integration_settings tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.integration_settings USING ((business_id = (current_setting('app.business_id'::text))::uuid)) WITH CHECK ((business_id = (current_setting('app.business_id'::text))::uuid));
+
+
+--
 -- Name: patients tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -1172,6 +1240,8 @@ ALTER TABLE public.vital_signs ENABLE ROW LEVEL SECURITY;
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20260914020000'),
+('20260914010000'),
 ('20260902000000'),
 ('20260826040000'),
 ('20260825160000'),

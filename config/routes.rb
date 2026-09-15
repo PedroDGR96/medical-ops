@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   resources :users, only: %i[index new create edit update]
   resource :password_change, only: %i[edit update], controller: "password_changes"
   resource :settings, only: %i[edit update]
+  resource :integrations, only: %i[edit update]
+  post "integrations/test/:provider", to: "integrations#test_connection", as: :integrations_test_connection
 
   root to: "home#index"
 
