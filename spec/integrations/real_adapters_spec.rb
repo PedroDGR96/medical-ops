@@ -323,4 +323,17 @@ RSpec.describe "IntegrationsKit real adapters" do
         .to raise_error(IntegrationsKit::AdapterError, /GET api\.example\.test failed/)
     end
   end
+
+  describe IntegrationsKit::Result do
+    it "builders produce Hash-accessible success/failure shapes" do
+      ok = described_class.success(message: "Status approved", data: { state: "approved" })
+      expect(ok[:success]).to be(true)
+      expect(ok.dig(:data, :state)).to eq("approved")
+      expect(ok.success?).to be(true)
+
+      err = described_class.failure(message: "boom")
+      expect(err[:success]).to be(false)
+      expect(err.failure?).to be(true)
+    end
+  end
 end
